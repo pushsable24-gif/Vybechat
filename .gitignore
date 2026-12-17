@@ -1,0 +1,25 @@
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build folders
+dist/
+build/
+.next/
+out/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Cache
+.cache/
+.vite/
+coverage/
+
+# System files
+.DS_Store
+Thumbs.db
