@@ -120,6 +120,7 @@ app.use('/favicon.svg', express.static(path.join(PUBLIC_DIR, 'favicon.svg')));
 app.get('/api/health', (_req, res) => {
   const stats = {
     stories: db.prepare('SELECT COUNT(*) as c FROM stories').get().c,
+    places: db.prepare('SELECT COUNT(*) as c FROM places_moments').get().c,
     discover: db.prepare('SELECT COUNT(*) as c FROM discover_items').get().c,
     spotlight: db.prepare('SELECT COUNT(*) as c FROM spotlight_videos').get().c,
     captures: db.prepare('SELECT COUNT(*) as c FROM camera_captures').get().c,
@@ -220,7 +221,28 @@ app.get('/api/stories', (_req, res) => {
 });
 
 app.post('/api/stories', upload.single('file'), (req, res) => {
-  const { authorName = 'Siddharth', authorHandle = '@siddharth.v', avatarUrl = '/images/story-kirti.jpg', caption = '', location = 'Kothrud, Pune', song = '', dataUrl } = req.body || {};
+  const {
+    authorName = 'Siddharth',
+    authorHandle = '@siddharth.v',
+    avatarUrl = '/images/story-kirti.jpg',
+    caption = '',
+    location = '',
+    song = '',
+    dataUrl,
+    placeName = '',
+    placeAddress = '',
+    address = '',
+    placeCity = '',
+    city = '',
+    placeId = '',
+    placeLat = null,
+    lat = null,
+    placeLng = null,
+    lng = null,
+    audience = 'friends',
+    allowedUserIds = '[]',
+    ttlSeconds = '',
+  } = req.body || {};
 
   let mediaUrl = '';
   let mediaType = 'image';
@@ -242,15 +264,57 @@ app.post('/api/stories', upload.single('file'), (req, res) => {
 
   const id = `st-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
   const now = Date.now();
-  const expiresAt = now + 24 * 60 * 60 * 1000;
+  const parsedTtl = Number(ttlSeconds);
+  const ttlMs = Number.isFinite(parsedTtl) && parsedTtl > 0 ? parsedTtl * 1000 : 24 * 60 * 60 * 1000;
+  const expiresAt = now + ttlMs;
+  const cleanPlaceName = String(placeName || '').trim();
+  const cleanPlaceAddress = String(placeAddress || address || '').trim();
+  const cleanPlaceCity = String(placeCity || city || '').trim();
+  const resolvedLat = placeLat ?? lat;
+  const resolvedLng = placeLng ?? lng;
+  const displayLocation = cleanPlaceName
+    ? [cleanPlaceName, cleanPlaceCity].filter(Boolean).join(', ')
+    : String(location || '').trim();
 
   db.prepare(
     `INSERT INTO stories (id, author_name, author_handle, avatar_url, media_url, media_type, caption, location, song, views, likes, liked_by_me, created_at, expires_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, 0, ?, ?)`
-  ).run(id, authorName, authorHandle, avatarUrl, mediaUrl, mediaType, caption, location, song, now, expiresAt);
+  ).run(id, authorName, authorHandle, avatarUrl, mediaUrl, mediaType, caption, displayLocation, song, now, expiresAt);
+
+  let createdPlaceMoment = null;
+  if (cleanPlaceName) {
+    createdPlaceMoment = createPlaceMomentRecord({
+      storyId: id,
+      senderId: 'me',
+      senderName: authorName === 'Siddharth' ? 'Siddharth Verma' : authorName,
+      senderHandle: authorHandle,
+      avatarUrl,
+      mediaRef: mediaUrl,
+      mediaType,
+      placeId,
+      placeName: cleanPlaceName,
+      address: cleanPlaceAddress,
+      city: cleanPlaceCity,
+      lat: resolvedLat,
+      lng: resolvedLng,
+      caption,
+      audience,
+      allowedUserIds,
+      createdAt: now,
+      expiresAt,
+    });
+  }
 
   const created = db.prepare('SELECT * FROM stories WHERE id = ?').get(id);
-  res.status(201).json({ story: { ...created, likedByMe: false } });
+  res.status(201).json({ story: { ...created, likedByMe: false }, placeMoment: createdPlaceMoment });
+});
+
+app.delete('/api/stories/:id', (req, res) => {
+  const row = db.prepare('SELECT * FROM stories WHERE id = ?').get(req.params.id);
+  if (!row) return res.status(404).json({ error: 'Story not found' });
+  db.prepare('DELETE FROM stories WHERE id = ?').run(row.id);
+  db.prepare('DELETE FROM places_moments WHERE story_id = ?').run(row.id);
+  res.json({ ok: true, id: row.id });
 });
 
 app.post('/api/stories/:id/view', (req, res) => {
@@ -389,7 +453,27 @@ app.get('/api/camera/captures', (_req, res) => {
 });
 
 app.post('/api/camera/captures', upload.single('file'), (req, res) => {
-  const { dataUrl, filterName = 'Natural', caption = '', sharedTo = 'gallery', publishAsStory = false } = req.body || {};
+  const {
+    dataUrl,
+    filterName = 'Natural',
+    caption = '',
+    sharedTo = 'gallery',
+    publishAsStory = false,
+    shareToPlaces = false,
+    placeName = '',
+    placeAddress = '',
+    address = '',
+    placeCity = '',
+    city = '',
+    placeId = '',
+    placeLat = null,
+    lat = null,
+    placeLng = null,
+    lng = null,
+    audience = 'friends',
+    allowedUserIds = '[]',
+    ttlSeconds = '',
+  } = req.body || {};
 
   let mediaUrl = '';
   let mediaType = 'image';
@@ -402,6 +486,9 @@ app.post('/api/camera/captures', upload.single('file'), (req, res) => {
     if (!saved) return res.status(400).json({ error: 'Invalid capture payload' });
     mediaUrl = saved.url;
     mediaType = saved.mediaType;
+  } else if (req.body?.mediaUrl) {
+    mediaUrl = String(req.body.mediaUrl);
+    mediaType = req.body.mediaType === 'video' ? 'video' : 'image';
   } else {
     return res.status(400).json({ error: 'No captured image or video provided' });
   }
@@ -413,28 +500,677 @@ app.post('/api/camera/captures', upload.single('file'), (req, res) => {
      VALUES (?, ?, ?, ?, ?, ?, ?)`
   ).run(id, mediaUrl, mediaType, filterName, caption, sharedTo, now);
 
+  const parsedTtl = Number(ttlSeconds);
+  const ttlMs = Number.isFinite(parsedTtl) && parsedTtl > 0 ? parsedTtl * 1000 : 24 * 60 * 60 * 1000;
+  const expiresAt = now + ttlMs;
+  const cleanPlaceName = String(placeName || '').trim();
+  const cleanPlaceAddress = String(placeAddress || address || '').trim();
+  const cleanPlaceCity = String(placeCity || city || '').trim();
+  const resolvedLat = placeLat ?? lat;
+  const resolvedLng = placeLng ?? lng;
+  const displayLocation = cleanPlaceName
+    ? [cleanPlaceName, cleanPlaceCity].filter(Boolean).join(', ')
+    : '';
+
   let createdStory = null;
-  if (publishAsStory === true || publishAsStory === 'true') {
+  const shouldPublishStory = publishAsStory === true || publishAsStory === 'true';
+  if (shouldPublishStory) {
     const sid = `st-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     db.prepare(
       `INSERT INTO stories (id, author_name, author_handle, avatar_url, media_url, media_type, caption, location, song, views, likes, liked_by_me, created_at, expires_at)
-       VALUES (?, 'You', '@siddharth.v', '/images/story-kirti.jpg', ?, ?, ?, 'Kothrud, Pune', '', 1, 0, 0, ?, ?)`
-    ).run(sid, mediaUrl, mediaType, caption || `${filterName} snap`, now, now + 24 * 60 * 60 * 1000);
+       VALUES (?, 'Siddharth', '@siddharth.v', '/images/story-kirti.jpg', ?, ?, ?, ?, '', 1, 0, 0, ?, ?)`
+    ).run(sid, mediaUrl, mediaType, caption || `${filterName} snap`, displayLocation, now, expiresAt);
     createdStory = db.prepare('SELECT * FROM stories WHERE id = ?').get(sid);
   }
 
+  let createdPlaceMoment = null;
+  const shouldSharePlaces = (shareToPlaces === true || shareToPlaces === 'true' || shouldPublishStory) && Boolean(cleanPlaceName);
+  if (shouldSharePlaces) {
+    createdPlaceMoment = createPlaceMomentRecord({
+      storyId: createdStory?.id || '',
+      senderId: 'me',
+      senderName: 'Siddharth Verma',
+      senderHandle: '@siddharth.v',
+      avatarUrl: '/images/story-kirti.jpg',
+      mediaRef: mediaUrl,
+      mediaType,
+      placeId,
+      placeName: cleanPlaceName,
+      address: cleanPlaceAddress,
+      city: cleanPlaceCity,
+      lat: resolvedLat,
+      lng: resolvedLng,
+      caption: caption || `${filterName} moment`,
+      audience,
+      allowedUserIds,
+      createdAt: now,
+      expiresAt,
+    });
+  }
+
   const capture = db.prepare('SELECT * FROM camera_captures WHERE id = ?').get(id);
-  res.status(201).json({ capture, story: createdStory });
+  res.status(201).json({ capture, story: createdStory, placeMoment: createdPlaceMoment });
 });
+
+function cleanupUploadIfUnused(mediaUrl) {
+  if (!mediaUrl || !mediaUrl.startsWith('/uploads/')) return;
+  const usedInCaps = db.prepare('SELECT COUNT(*) as c FROM camera_captures WHERE media_url = ?').get(mediaUrl).c;
+  const usedInStories = db.prepare('SELECT COUNT(*) as c FROM stories WHERE media_url = ?').get(mediaUrl).c;
+  const usedInPlaces = db.prepare('SELECT COUNT(*) as c FROM places_moments WHERE media_ref = ?').get(mediaUrl).c;
+  if (usedInCaps === 0 && usedInStories === 0 && usedInPlaces === 0) {
+    const fp = path.join(UPLOADS_DIR, path.basename(mediaUrl));
+    if (fs.existsSync(fp)) fs.unlinkSync(fp);
+  }
+}
 
 app.delete('/api/camera/captures/:id', (req, res) => {
   const row = db.prepare('SELECT * FROM camera_captures WHERE id = ?').get(req.params.id);
   if (!row) return res.status(404).json({ error: 'Capture not found' });
   db.prepare('DELETE FROM camera_captures WHERE id = ?').run(row.id);
-  if (row.media_url.startsWith('/uploads/')) {
-    const fp = path.join(UPLOADS_DIR, path.basename(row.media_url));
-    if (fs.existsSync(fp)) fs.unlinkSync(fp);
+  cleanupUploadIfUnused(row.media_url);
+  res.json({ ok: true, id: row.id });
+});
+
+// ==================== PLACES (LOCATION-BASED MOMENT SHARING) ====================
+const VERIFIED_PLACES_CATALOG = [
+  { placeId: 'place:cafe-bloom-kp-pune', name: 'Café Bloom', address: 'Lane 6, Koregaon Park', city: 'Pune', lat: 18.5362, lng: 73.8940, category: 'Café' },
+  { placeId: 'place:cafe-bloom-baner-pune', name: 'Café Bloom', address: 'High Street, Baner', city: 'Pune', lat: 18.5590, lng: 73.7868, category: 'Café' },
+  { placeId: 'place:phoenix-mall-vn-pune', name: 'Phoenix Marketcity', address: 'Viman Nagar Road', city: 'Pune', lat: 18.5621, lng: 73.9167, category: 'Mall' },
+  { placeId: 'place:alibaug-beach-mh', name: 'Alibaug Beach', address: 'Alibaug Coastline', city: 'Alibaug', lat: 18.6414, lng: 72.8722, category: 'Beach' },
+  { placeId: 'place:the-bistro-fc-pune', name: 'The Bistro', address: 'Fergusson College Road', city: 'Pune', lat: 18.5236, lng: 73.8414, category: 'Restaurant' },
+  { placeId: 'place:paperback-espresso-kp', name: 'Paperback Espresso', address: 'North Main Road, Koregaon Park', city: 'Pune', lat: 18.5378, lng: 73.8935, category: 'Café' },
+  { placeId: 'place:mit-wpu-kothrud', name: 'MIT-WPU Campus', address: 'Paud Road, Kothrud', city: 'Pune', lat: 18.5180, lng: 73.8149, category: 'Campus' },
+  { placeId: 'place:pavillion-mall-sb', name: 'The Pavillion Mall', address: 'Senapati Bapat Road', city: 'Pune', lat: 18.5337, lng: 73.8300, category: 'Mall' },
+  { placeId: 'place:vaishali-fc-road', name: 'Vaishali Restaurant', address: 'Fergusson College Road', city: 'Pune', lat: 18.5215, lng: 73.8413, category: 'Restaurant' },
+  { placeId: 'place:sinhagad-fort', name: 'Sinhagad Fort', address: 'Sinhagad Ghat Road', city: 'Pune', lat: 18.3663, lng: 73.7559, category: 'Attraction' },
+  { placeId: 'place:tamhini-ghat', name: 'Tamhini Ghat', address: 'Mulshi Valley Pass', city: 'Maharashtra', lat: 18.4483, lng: 73.4285, category: 'Scenic' },
+  { placeId: 'place:marine-drive-mumbai', name: 'Marine Drive', address: 'Netaji Subhash Chandra Bose Road', city: 'Mumbai', lat: 18.9432, lng: 72.8235, category: 'Attraction' },
+  { placeId: 'place:gateway-india-mumbai', name: 'Gateway of India', address: 'Apollo Bandar, Colaba', city: 'Mumbai', lat: 18.9220, lng: 72.8347, category: 'Landmark' },
+  { placeId: 'place:bandra-bandstand-mumbai', name: 'Bandra Bandstand', address: 'Bandstand Promenade, Bandra West', city: 'Mumbai', lat: 19.0468, lng: 72.8202, category: 'Promenade' },
+];
+
+function parseOptionalCoord(val) {
+  if (val === null || val === undefined || val === '') return null;
+  const n = Number(val);
+  return Number.isFinite(n) ? n : null;
+}
+
+function createPlaceMomentRecord({
+  storyId = '',
+  senderId = 'me',
+  senderName = 'Siddharth Verma',
+  senderHandle = '@siddharth.v',
+  avatarUrl = '/images/story-kirti.jpg',
+  mediaRef,
+  mediaType = 'image',
+  placeId = '',
+  placeName,
+  address = '',
+  city = '',
+  lat = null,
+  lng = null,
+  caption = '',
+  audience = 'friends',
+  allowedUserIds = '[]',
+  createdAt = Date.now(),
+  expiresAt = null,
+}) {
+  const cleanName = String(placeName || '').trim();
+  if (!cleanName) return null;
+  const cleanAddress = String(address || '').trim();
+  const cleanCity = String(city || '').trim();
+  const parsedLat = parseOptionalCoord(lat);
+  const parsedLng = parseOptionalCoord(lng);
+  let normalizedAllowed = [];
+  if (Array.isArray(allowedUserIds)) {
+    normalizedAllowed = allowedUserIds.map(String);
+  } else {
+    try {
+      const parsed = JSON.parse(String(allowedUserIds || '[]'));
+      if (Array.isArray(parsed)) normalizedAllowed = parsed.map(String);
+    } catch {
+      normalizedAllowed = [];
+    }
   }
+
+  const validAudience = ['friends', 'close_friends', 'selected', 'only_me', 'no_one'].includes(String(audience))
+    ? String(audience)
+    : 'friends';
+
+  const id = `pm-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+  db.prepare(
+    `INSERT INTO places_moments (
+      id, story_id, sender_id, sender_name, sender_handle, avatar_url,
+      media_ref, media_type, place_id, place_name, address, city, lat, lng,
+      caption, audience, allowed_user_ids_json, location_visible, is_sample, created_at, expires_at
+    )
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 0, ?, ?)`
+  ).run(
+    id,
+    String(storyId || ''),
+    String(senderId),
+    String(senderName),
+    String(senderHandle),
+    String(avatarUrl),
+    String(mediaRef),
+    mediaType === 'video' ? 'video' : 'image',
+    String(placeId || '').trim(),
+    cleanName,
+    cleanAddress,
+    cleanCity,
+    parsedLat,
+    parsedLng,
+    String(caption || '').trim(),
+    validAudience,
+    JSON.stringify(normalizedAllowed),
+    createdAt,
+    expiresAt
+  );
+  return db.prepare('SELECT * FROM places_moments WHERE id = ?').get(id);
+}
+
+function getViewerContext(req) {
+  const viewerId = String(req.query.viewerId || req.headers['x-vybe-viewer'] || 'me').trim() || 'me';
+  const rawBlocked = String(req.query.blocked || req.headers['x-vybe-blocked'] || '').trim();
+  const blockedTokens = rawBlocked
+    ? rawBlocked
+        .split(',')
+        .map((x) => x.trim().toLowerCase().replace(/^@/, ''))
+        .filter(Boolean)
+    : [];
+  const storyVisibility = String(req.query.storyVisibility || req.headers['x-vybe-story-vis'] || 'Watchers').trim();
+  return { viewerId, blockedTokens, storyVisibility };
+}
+
+function isRowAuthorized(row, { viewerId, blockedTokens, storyVisibility }, addedFriendIds, closeFriendIds = new Set()) {
+  const now = Date.now();
+  if (!row || !row.location_visible || !String(row.place_name || '').trim()) return false;
+  if (row.expires_at != null && row.expires_at <= now) return false;
+
+  // If linked to a Story, ensure that Story still exists and has not expired
+  if (row.story_id) {
+    const st = db.prepare('SELECT id, expires_at FROM stories WHERE id = ?').get(row.story_id);
+    if (!st || st.expires_at <= now) return false;
+  }
+
+  // Respect blocked users list from Vybechat privacy settings
+  const handleNorm = String(row.sender_handle || '').toLowerCase().replace(/^@/, '');
+  const nameNorm = String(row.sender_name || '').toLowerCase();
+  const senderNorm = String(row.sender_id || '').toLowerCase();
+  if (blockedTokens.some((b) => b === senderNorm || b === handleNorm || b === nameNorm)) {
+    return false;
+  }
+
+  // Owner can always view their own non-expired moment
+  if (row.sender_id === viewerId) return true;
+
+  // Enforce Vybechat global "Who can view my Stories" = No one for moments owned by 'me'
+  if (row.sender_id === 'me' && storyVisibility.toLowerCase() === 'no one') {
+    return false;
+  }
+
+  if (row.audience === 'only_me' || row.audience === 'no_one') return false;
+
+  let allowed = [];
+  try {
+    allowed = JSON.parse(row.allowed_user_ids_json || '[]').map(String);
+  } catch {
+    allowed = [];
+  }
+
+  // Check relationship depending on direction
+  if (row.sender_id === 'me') {
+    if (!addedFriendIds.has(viewerId)) return false;
+    if (row.audience === 'selected') {
+      return allowed.includes(viewerId);
+    }
+    if (row.audience === 'close_friends') {
+      return allowed.length > 0 ? allowed.includes(viewerId) : closeFriendIds.has(viewerId);
+    }
+    return true;
+  }
+
+  // Viewer is 'me' (or another friend) viewing a friend's moment
+  if (viewerId === 'me') {
+    if (!addedFriendIds.has(row.sender_id)) return false;
+    if (row.audience === 'selected') {
+      return allowed.includes('me');
+    }
+    if (row.audience === 'close_friends') {
+      return allowed.length > 0 ? allowed.includes('me') : closeFriendIds.has(row.sender_id);
+    }
+    return true;
+  }
+
+  // Cross-friend viewer check
+  if (!addedFriendIds.has(viewerId) || !addedFriendIds.has(row.sender_id)) return false;
+  if (row.audience === 'selected') {
+    return allowed.includes(viewerId);
+  }
+  if (row.audience === 'close_friends') {
+    return allowed.length > 0 ? allowed.includes(viewerId) : closeFriendIds.has(viewerId);
+  }
+  return true;
+}
+
+function buildPlaceGroupKey(row) {
+  if (row.place_id && String(row.place_id).trim()) {
+    return `pid:${String(row.place_id).trim().toLowerCase()}`;
+  }
+  const nameKey = String(row.place_name || '').trim().toLowerCase();
+  if (row.lat != null && row.lng != null && Number.isFinite(Number(row.lat)) && Number.isFinite(Number(row.lng))) {
+    return `geo:${nameKey}|${Number(row.lat).toFixed(3)},${Number(row.lng).toFixed(3)}`;
+  }
+  const locKey = [row.address, row.city].filter(Boolean).join('|').trim().toLowerCase();
+  return `loc:${nameKey}|${locKey}`;
+}
+
+function getAuthorizedPlacesPayload(ctx) {
+  const now = Date.now();
+  const rows = db
+    .prepare(
+      `SELECT * FROM places_moments
+       WHERE location_visible = 1 AND trim(place_name) != '' AND (expires_at IS NULL OR expires_at > ?)
+       ORDER BY created_at DESC`
+    )
+    .all(now);
+
+  const friendRows = db.prepare('SELECT id, mutual FROM friends WHERE is_added = 1').all();
+  const addedFriendIds = new Set(friendRows.map((f) => f.id));
+  const closeFriendIds = new Set(
+    friendRows.filter((f) => String(f.mutual || '').toLowerCase().includes('close friend')).map((f) => f.id)
+  );
+
+  const viewedRows = db
+    .prepare('SELECT moment_id FROM place_views WHERE viewer_id = ?')
+    .all(ctx.viewerId);
+  const viewedSet = new Set(viewedRows.map((v) => v.moment_id));
+
+  const authorizedMoments = rows
+    .filter((r) => isRowAuthorized(r, ctx, addedFriendIds, closeFriendIds))
+    .map((r) => ({
+      id: r.id,
+      storyId: r.story_id || null,
+      senderId: r.sender_id,
+      senderName: r.sender_name,
+      senderHandle: r.sender_handle,
+      avatarUrl: r.avatar_url,
+      mediaRef: r.media_ref,
+      mediaType: r.media_type,
+      placeId: r.place_id || null,
+      placeName: r.place_name,
+      address: r.address,
+      city: r.city,
+      lat: r.lat != null ? Number(r.lat) : null,
+      lng: r.lng != null ? Number(r.lng) : null,
+      caption: r.caption,
+      audience: r.audience,
+      locationVisible: Boolean(r.location_visible),
+      isSample: Boolean(r.is_sample),
+      createdAt: r.created_at,
+      expiresAt: r.expires_at,
+      viewedByMe: viewedSet.has(r.id),
+      isMine: r.sender_id === ctx.viewerId,
+    }));
+
+  const groupMap = new Map();
+  for (const m of authorizedMoments) {
+    const key = buildPlaceGroupKey({
+      place_id: m.placeId,
+      place_name: m.placeName,
+      address: m.address,
+      city: m.city,
+      lat: m.lat,
+      lng: m.lng,
+    });
+    if (!groupMap.has(key)) {
+      groupMap.set(key, {
+        groupKey: key,
+        placeId: m.placeId,
+        placeName: m.placeName,
+        address: m.address,
+        city: m.city,
+        lat: m.lat,
+        lng: m.lng,
+        coverMediaRef: m.mediaRef,
+        coverMediaType: m.mediaType,
+        latestAt: m.createdAt,
+        hasUnviewed: !m.viewedByMe,
+        moments: [m],
+      });
+    } else {
+      const g = groupMap.get(key);
+      g.moments.push(m);
+      if (!m.viewedByMe) g.hasUnviewed = true;
+      if (m.createdAt > g.latestAt) {
+        g.latestAt = m.createdAt;
+        g.coverMediaRef = m.mediaRef;
+        g.coverMediaType = m.mediaType;
+      }
+    }
+  }
+
+  // Sort groups: unviewed first, then newest
+  const groups = Array.from(groupMap.values()).sort((a, b) => {
+    if (a.hasUnviewed !== b.hasUnviewed) return a.hasUnviewed ? -1 : 1;
+    return b.latestAt - a.latestAt;
+  });
+
+  return { groups, moments: authorizedMoments };
+}
+
+app.get('/api/places/search', async (req, res) => {
+  const q = String(req.query.q || '').trim();
+  const qLower = q.toLowerCase();
+
+  const localMatches = VERIFIED_PLACES_CATALOG.filter((p) => {
+    if (!qLower) return true;
+    return (
+      p.name.toLowerCase().includes(qLower) ||
+      p.address.toLowerCase().includes(qLower) ||
+      p.city.toLowerCase().includes(qLower) ||
+      p.category.toLowerCase().includes(qLower)
+    );
+  }).slice(0, 8);
+
+  if (!q || q.length < 2) {
+    return res.json({ places: localMatches, source: 'suggestions' });
+  }
+
+  // Try OpenStreetMap Nominatim (free, keyless) with short timeout and clean fallback
+  let remotePlaces = [];
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3200);
+    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&q=${encodeURIComponent(q)}`;
+    const resp = await fetch(url, {
+      signal: controller.signal,
+      headers: { 'User-Agent': 'VybechatApp/4.0 (places-search)' },
+    });
+    clearTimeout(timer);
+    if (resp.ok) {
+      const data = await resp.json();
+      if (Array.isArray(data)) {
+        remotePlaces = data.map((item) => {
+          const addr = item.address || {};
+          const city = addr.city || addr.town || addr.village || addr.state_district || addr.state || '';
+          const roadOrSuburb = [addr.road, addr.suburb || addr.neighbourhood].filter(Boolean).join(', ');
+          const shortName = item.name || String(item.display_name || '').split(',')[0] || q;
+          return {
+            placeId: `osm:${item.osm_type || 'node'}:${item.osm_id || item.place_id}`,
+            name: shortName,
+            address: roadOrSuburb || String(item.display_name || '').split(',').slice(1, 3).join(',').trim(),
+            city,
+            lat: Number(item.lat),
+            lng: Number(item.lon),
+            category: item.type || 'Place',
+          };
+        });
+      }
+    }
+  } catch {
+    // Network restricted or offline: fall back gracefully to local verified catalog
+  }
+
+  // Deduplicate keeping local verified matches + remote matches
+  const seen = new Set();
+  const merged = [];
+  for (const p of [...localMatches, ...remotePlaces]) {
+    const k = `${p.name.toLowerCase()}|${(p.city || '').toLowerCase()}|${p.address.toLowerCase()}`;
+    if (!seen.has(k)) {
+      seen.add(k);
+      merged.push(p);
+    }
+  }
+
+  res.json({
+    places: merged.slice(0, 10),
+    source: remotePlaces.length ? 'osm+catalog' : 'catalog',
+  });
+});
+
+app.get('/api/places/reverse', async (req, res) => {
+  const lat = Number(req.query.lat);
+  const lng = Number(req.query.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+    return res.status(400).json({ error: 'Valid latitude and longitude are required' });
+  }
+
+  let detected = null;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3200);
+    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=${lat}&lon=${lng}`;
+    const resp = await fetch(url, {
+      signal: controller.signal,
+      headers: { 'User-Agent': 'VybechatApp/4.0 (places-reverse)' },
+    });
+    clearTimeout(timer);
+    if (resp.ok) {
+      const item = await resp.json();
+      if (item && !item.error) {
+        const addr = item.address || {};
+        const city = addr.city || addr.town || addr.village || addr.state_district || addr.state || '';
+        const area = [addr.amenity || addr.building || addr.road, addr.suburb || addr.neighbourhood].filter(Boolean).join(', ');
+        const name = item.name || addr.amenity || addr.neighbourhood || addr.suburb || addr.road || city || 'Current Location';
+        detected = {
+          placeId: item.osm_id ? `osm:${item.osm_type || 'node'}:${item.osm_id}` : `geo:${lat.toFixed(5)},${lng.toFixed(5)}`,
+          name,
+          address: area || String(item.display_name || '').split(',').slice(1, 3).join(',').trim(),
+          city,
+          lat,
+          lng,
+          category: 'Current Location',
+        };
+      }
+    }
+  } catch {
+    // Offline fallback below
+  }
+
+  // Fallback: find nearest curated place within ~3km, else use exact GPS coordinates without faking a place name
+  if (!detected) {
+    let best = null;
+    let bestDist = Infinity;
+    for (const p of VERIFIED_PLACES_CATALOG) {
+      const d = Math.hypot(p.lat - lat, p.lng - lng);
+      if (d < bestDist) {
+        bestDist = d;
+        best = p;
+      }
+    }
+    if (best && bestDist < 0.025) {
+      detected = { ...best, lat, lng, category: 'Nearby Place' };
+    } else {
+      detected = {
+        placeId: `geo:${lat.toFixed(5)},${lng.toFixed(5)}`,
+        name: 'Current Location',
+        address: `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
+        city: 'Pinned GPS',
+        lat,
+        lng,
+        category: 'GPS',
+      };
+    }
+  }
+
+  res.json({ place: detected });
+});
+
+app.get('/api/places', (req, res) => {
+  const ctx = getViewerContext(req);
+  res.json(getAuthorizedPlacesPayload(ctx));
+});
+
+app.get('/api/places/:id', (req, res) => {
+  const ctx = getViewerContext(req);
+  const { moments } = getAuthorizedPlacesPayload(ctx);
+  const found = moments.find((m) => m.id === req.params.id);
+  if (!found) {
+    return res.status(404).json({ error: 'Place moment not found or not authorized' });
+  }
+  res.json({ moment: found });
+});
+
+app.post('/api/places', upload.single('file'), (req, res) => {
+  const {
+    mediaUrl: bodyMediaUrl,
+    mediaType: bodyMediaType = 'image',
+    dataUrl,
+    placeId = '',
+    placeName = '',
+    address = '',
+    placeAddress = '',
+    city = '',
+    placeCity = '',
+    lat = null,
+    placeLat = null,
+    lng = null,
+    placeLng = null,
+    caption = '',
+    audience = 'friends',
+    allowedUserIds = '[]',
+    ttlSeconds = '',
+    publishAsStory = false,
+    senderId = 'me',
+    senderName = 'Siddharth Verma',
+    senderHandle = '@siddharth.v',
+    avatarUrl = '/images/story-kirti.jpg',
+  } = req.body || {};
+
+  const resolvedAddress = address || placeAddress;
+  const resolvedCity = city || placeCity;
+  const resolvedLat = lat ?? placeLat;
+  const resolvedLng = lng ?? placeLng;
+
+  const cleanPlaceName = String(placeName || '').trim();
+  if (!cleanPlaceName) {
+    return res.status(400).json({ error: 'Place name is required to share to Places' });
+  }
+
+  let mediaRef = '';
+  let mediaType = 'image';
+
+  if (req.file) {
+    mediaRef = `/uploads/${req.file.filename}`;
+    mediaType = req.file.mimetype?.startsWith('video') ? 'video' : 'image';
+  } else if (dataUrl) {
+    const saved = saveDataUrlToUpload(dataUrl);
+    if (!saved) return res.status(400).json({ error: 'Invalid media payload' });
+    mediaRef = saved.url;
+    mediaType = saved.mediaType;
+  } else if (bodyMediaUrl) {
+    mediaRef = String(bodyMediaUrl);
+    mediaType = bodyMediaType === 'video' ? 'video' : 'image';
+  } else {
+    return res.status(400).json({ error: 'Photo or video media is required' });
+  }
+
+  const now = Date.now();
+  const parsedTtl = Number(ttlSeconds);
+  const ttlMs = Number.isFinite(parsedTtl) && parsedTtl > 0 ? parsedTtl * 1000 : 24 * 60 * 60 * 1000;
+  const expiresAt = now + ttlMs;
+
+  let storyId = '';
+  if (publishAsStory === true || publishAsStory === 'true') {
+    storyId = `st-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const locLabel = [cleanPlaceName, String(resolvedCity || '').trim()].filter(Boolean).join(', ');
+    db.prepare(
+      `INSERT INTO stories (id, author_name, author_handle, avatar_url, media_url, media_type, caption, location, song, views, likes, liked_by_me, created_at, expires_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, '', 1, 0, 0, ?, ?)`
+    ).run(storyId, senderName === 'Siddharth Verma' ? 'Siddharth' : senderName, senderHandle, avatarUrl, mediaRef, mediaType, caption, locLabel, now, expiresAt);
+  }
+
+  const created = createPlaceMomentRecord({
+    storyId,
+    senderId,
+    senderName,
+    senderHandle,
+    avatarUrl,
+    mediaRef,
+    mediaType,
+    placeId,
+    placeName: cleanPlaceName,
+    address: resolvedAddress,
+    city: resolvedCity,
+    lat: resolvedLat,
+    lng: resolvedLng,
+    caption,
+    audience,
+    allowedUserIds,
+    createdAt: now,
+    expiresAt,
+  });
+
+  res.status(201).json({ moment: created });
+});
+
+app.post('/api/places/:id/view', (req, res) => {
+  const ctx = getViewerContext(req);
+  const { moments } = getAuthorizedPlacesPayload(ctx);
+  const found = moments.find((m) => m.id === req.params.id);
+  if (!found) return res.status(404).json({ error: 'Place moment not found or not authorized' });
+
+  db.prepare(
+    `INSERT OR REPLACE INTO place_views (moment_id, viewer_id, viewed_at) VALUES (?, ?, ?)`
+  ).run(found.id, ctx.viewerId, Date.now());
+  res.json({ ok: true, id: found.id, viewedByMe: true });
+});
+
+app.patch('/api/places/:id', (req, res) => {
+  const ctx = getViewerContext(req);
+  const row = db.prepare('SELECT * FROM places_moments WHERE id = ?').get(req.params.id);
+  if (!row) return res.status(404).json({ error: 'Place moment not found' });
+  if (row.sender_id !== ctx.viewerId) return res.status(403).json({ error: 'Not authorized to edit this moment' });
+
+  const {
+    placeName,
+    address,
+    city,
+    placeId,
+    lat,
+    lng,
+    locationVisible,
+    audience,
+    allowedUserIds,
+  } = req.body || {};
+
+  const nextVisible = locationVisible !== undefined ? (locationVisible ? 1 : 0) : row.location_visible;
+  const nextPlaceName = placeName !== undefined ? String(placeName).trim() : row.place_name;
+  const nextAddress = address !== undefined ? String(address).trim() : row.address;
+  const nextCity = city !== undefined ? String(city).trim() : row.city;
+  const nextPlaceId = placeId !== undefined ? String(placeId).trim() : row.place_id;
+  const nextLat = lat !== undefined ? parseOptionalCoord(lat) : row.lat;
+  const nextLng = lng !== undefined ? parseOptionalCoord(lng) : row.lng;
+  const nextAudience = audience && ['friends', 'close_friends', 'selected', 'only_me', 'no_one'].includes(String(audience))
+    ? String(audience)
+    : row.audience;
+  const nextAllowed = allowedUserIds !== undefined
+    ? JSON.stringify(Array.isArray(allowedUserIds) ? allowedUserIds.map(String) : [])
+    : row.allowed_user_ids_json;
+
+  db.prepare(
+    `UPDATE places_moments
+     SET place_name = ?, address = ?, city = ?, place_id = ?, lat = ?, lng = ?,
+         location_visible = ?, audience = ?, allowed_user_ids_json = ?
+     WHERE id = ?`
+  ).run(nextPlaceName, nextAddress, nextCity, nextPlaceId, nextLat, nextLng, nextVisible, nextAudience, nextAllowed, row.id);
+
+  const updated = db.prepare('SELECT * FROM places_moments WHERE id = ?').get(row.id);
+  res.json({ moment: updated });
+});
+
+app.delete('/api/places/:id', (req, res) => {
+  const ctx = getViewerContext(req);
+  const row = db.prepare('SELECT * FROM places_moments WHERE id = ?').get(req.params.id);
+  if (!row) return res.status(404).json({ error: 'Place moment not found' });
+  if (row.sender_id !== ctx.viewerId) return res.status(403).json({ error: 'Not authorized to delete this moment' });
+
+  db.prepare('DELETE FROM places_moments WHERE id = ?').run(row.id);
+  if (row.story_id) {
+    db.prepare('DELETE FROM stories WHERE id = ?').run(row.story_id);
+  }
+  cleanupUploadIfUnused(row.media_ref);
   res.json({ ok: true, id: row.id });
 });
 
@@ -458,13 +1194,14 @@ app.get('/api/search', (req, res) => {
         .all(likeQ, likeQ, likeQ)
     : db.prepare('SELECT * FROM spotlight_videos ORDER BY views DESC LIMIT 4').all();
 
+  const now = Date.now();
   const stories = q
     ? db
         .prepare(
-          'SELECT * FROM stories WHERE lower(author_name) LIKE ? OR lower(caption) LIKE ? OR lower(location) LIKE ? LIMIT 8'
+          'SELECT * FROM stories WHERE expires_at > ? AND (lower(author_name) LIKE ? OR lower(caption) LIKE ? OR lower(location) LIKE ?) LIMIT 8'
         )
-        .all(likeQ, likeQ, likeQ)
-    : db.prepare('SELECT * FROM stories ORDER BY created_at DESC LIMIT 5').all();
+        .all(now, likeQ, likeQ, likeQ)
+    : db.prepare('SELECT * FROM stories WHERE expires_at > ? ORDER BY created_at DESC LIMIT 5').all(now);
 
   const friends = q
     ? db

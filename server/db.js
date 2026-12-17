@@ -141,6 +141,38 @@ db.exec(`
     voted_by_me INTEGER NOT NULL DEFAULT 0,
     created_at INTEGER NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS places_moments (
+    id TEXT PRIMARY KEY,
+    story_id TEXT NOT NULL DEFAULT '',
+    sender_id TEXT NOT NULL,
+    sender_name TEXT NOT NULL,
+    sender_handle TEXT NOT NULL,
+    avatar_url TEXT NOT NULL,
+    media_ref TEXT NOT NULL,
+    media_type TEXT NOT NULL DEFAULT 'image',
+    place_id TEXT NOT NULL DEFAULT '',
+    place_name TEXT NOT NULL,
+    address TEXT NOT NULL DEFAULT '',
+    city TEXT NOT NULL DEFAULT '',
+    lat REAL,
+    lng REAL,
+    caption TEXT NOT NULL DEFAULT '',
+    audience TEXT NOT NULL DEFAULT 'friends',
+    allowed_user_ids_json TEXT NOT NULL DEFAULT '[]',
+    location_visible INTEGER NOT NULL DEFAULT 1,
+    is_sample INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    expires_at INTEGER
+  );
+
+  CREATE TABLE IF NOT EXISTS place_views (
+    moment_id TEXT NOT NULL,
+    viewer_id TEXT NOT NULL,
+    viewed_at INTEGER NOT NULL,
+    PRIMARY KEY (moment_id, viewer_id),
+    FOREIGN KEY (moment_id) REFERENCES places_moments(id) ON DELETE CASCADE
+  );
 `);
 
 export function seedIfEmpty() {
@@ -260,6 +292,75 @@ export function seedIfEmpty() {
     `);
     insertCap.run('cap-seed-1', '/images/camera-sunset.jpg', 'image', 'Golden', 'Kothrud sunset clouds', 'gallery', now - 3600000);
     insertCap.run('cap-seed-2', '/images/roadtrip-reels.jpg', 'image', 'Meadow', 'Sahyadri valley pass', 'gallery', now - 7200000);
+  }
+
+  // Ensure core Vybechat friend crew exist in friends table for Places authorization
+  const ensureFriend = db.prepare(`
+    INSERT OR IGNORE INTO friends (id, name, handle, avatar_url, mutual, is_added, location_area)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `);
+  ensureFriend.run('fr-shravani', 'Shravani', '@shravani.frames', '/images/story-keya.jpg', 'Close Friend · Campus', 1, 'Koregaon Park');
+  ensureFriend.run('fr-rohan', 'Rohan', '@rohan.v', '/images/story-kirti.jpg', 'Close Friend · Stage Crew', 1, 'Viman Nagar');
+  ensureFriend.run('fr-omkar', 'Omkar', '@omkar.lens', '/images/story-aarav.jpg', 'Close Friend · Roadtrips', 1, 'Baner');
+  ensureFriend.run('fr-nilesh', 'Nilesh', '@nilesh.raw', '/images/story-vedant.jpg', 'Close Friend · 35mm', 1, 'FC Road');
+
+  const placesCount = db.prepare('SELECT COUNT(*) as c FROM places_moments').get().c;
+  if (placesCount === 0) {
+    const insertPlaceMoment = db.prepare(`
+      INSERT INTO places_moments (
+        id, story_id, sender_id, sender_name, sender_handle, avatar_url,
+        media_ref, media_type, place_id, place_name, address, city, lat, lng,
+        caption, audience, allowed_user_ids_json, location_visible, is_sample, created_at, expires_at
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 1, ?, ?)
+    `);
+
+    const samplePlaces = [
+      [
+        'pm-sample-1', '', 'fr-shravani', 'Shravani', '@shravani.frames', '/images/story-keya.jpg',
+        '/images/editorial-coffee.jpg', 'image', 'place:cafe-bloom-kp-pune', 'Café Bloom',
+        'Lane 6, Koregaon Park', 'Pune', 18.5362, 73.8940,
+        'Morning pour & ceramic light before 9 AM lectures.', 'friends', '[]',
+        now - 22 * 60000, now + dayMs
+      ],
+      [
+        'pm-sample-2', '', 'fr-isha', 'Isha Kale', '@isha.light', '/images/story-keya.jpg',
+        '/images/daily-challenge.jpg', 'image', 'place:cafe-bloom-kp-pune', 'Café Bloom',
+        'Lane 6, Koregaon Park', 'Pune', 18.5362, 73.8940,
+        'Afternoon prism reflections by the window table.', 'friends', '[]',
+        now - 14 * 60000, now + dayMs
+      ],
+      [
+        'pm-sample-3', '', 'fr-rohan', 'Rohan', '@rohan.v', '/images/story-kirti.jpg',
+        '/images/college-fest.jpg', 'image', 'place:phoenix-mall-vn-pune', 'Phoenix Marketcity',
+        'Viman Nagar Road', 'Pune', 18.5621, 73.9167,
+        'Evening courtyard lights & live acoustic set!', 'friends', '[]',
+        now - 48 * 60000, now + dayMs
+      ],
+      [
+        'pm-sample-4', '', 'fr-omkar', 'Omkar', '@omkar.lens', '/images/story-aarav.jpg',
+        '/media/spotlight/roadtrip-reels.webm', 'video', 'place:alibaug-beach-mh', 'Alibaug Beach',
+        'Alibaug Coastline', 'Alibaug', 18.6414, 72.8722,
+        'Coastline breeze right after the Sahyadri drive.', 'friends', '[]',
+        now - 75 * 60000, now + dayMs
+      ],
+      [
+        'pm-sample-5', '', 'fr-nilesh', 'Nilesh', '@nilesh.raw', '/images/story-vedant.jpg',
+        '/images/pune-food.jpg', 'image', 'place:the-bistro-fc-pune', 'The Bistro',
+        'Fergusson College Road', 'Pune', 18.5236, 73.8414,
+        'Evening street bites & ginger chai with the squad.', 'friends', '[]',
+        now - 110 * 60000, now + dayMs
+      ],
+      // Non-added friend sample moment: excluded by query-layer authorization unless fr-sarthak is added
+      [
+        'pm-sample-unauth', '', 'fr-sarthak', 'Sarthak More', '@sarthak.sk8', '/images/editorial-skate.jpg',
+        '/images/editorial-skate.jpg', 'image', 'place:riverfront-bowl-pune', 'Riverfront Bowl',
+        'Sangamwadi Riverfront', 'Pune', 18.5308, 73.8615,
+        'Late sun lines at the concrete bowl.', 'friends', '[]',
+        now - 35 * 60000, now + dayMs
+      ],
+    ];
+    for (const p of samplePlaces) insertPlaceMoment.run(...p);
   }
 }
 

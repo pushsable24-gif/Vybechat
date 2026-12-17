@@ -705,6 +705,76 @@ html[data-vt=dark] .bsheet .box{background:#333238;border:1px solid rgba(245,243
 html[data-vt=dark] .bsheet header button{background:#25252A;border:1px solid rgba(245,243,242,.12);color:#F5F3F2}
 .bsheet .bbody{overflow-y:auto;padding:8px 16px 24px;display:flex;flex-direction:column;gap:11px}
 @container (min-width:760px){.bsheet{align-items:center}.bsheet .box{border-radius:30px}}
+
+/* ===== PLACES FEATURE: CHATS STRIP, VIEWER LOCATION BAR & LOCATION PICKER ===== */
+.places-sec{display:flex;flex-direction:column;gap:8px;padding:10px 12px 11px;border-radius:24px;background:rgba(255,255,255,.44);border:1px solid rgba(255,255,255,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 22px rgba(92,66,170,.08)}
+.places-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
+.places-head h2{margin:0;font-size:15px;font-weight:700;letter-spacing:-.1px;display:flex;align-items:center;gap:6px}
+.places-add{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:99px;font-size:11.5px;font-weight:600;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.95);color:#211b4e;transition:transform .2s,background .2s}
+.places-add:hover{background:#fff}
+.places-add:active{transform:scale(.95)}
+.places-add svg{width:13px;height:13px;stroke-width:2.4}
+.places-strip{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;padding:3px 2px 2px;min-width:0}
+.places-strip>*{flex-shrink:0;scroll-snap-align:start}
+.place-tile{width:82px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;transition:transform .2s}
+.place-tile:active{transform:scale(.96)}
+.place-ring{position:relative;width:70px;height:70px;border-radius:22px;padding:2.5px;background:conic-gradient(from 200deg,#9BE7FF,#C8A9FF,#b05cff,#FFB6D5,#F5F4F2,#9BE7FF);box-shadow:0 6px 16px rgba(110,75,210,.18);transition:transform .22s}
+.place-tile:hover .place-ring{transform:translateY(-2px) scale(1.03)}
+.place-ring.viewed{background:rgba(87,80,121,.22);box-shadow:0 4px 10px rgba(92,66,170,.08)}
+.place-thumb{position:relative;width:100%;height:100%;border-radius:19px;overflow:hidden;border:2px solid #F5F4F2;background:#e6dff8}
+.place-thumb img,.place-thumb video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.place-vid-tag{position:absolute;top:5px;left:5px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:rgba(17,19,24,.62);color:#F5F4F2}
+.place-vid-tag svg{width:10px;height:10px;fill:currentColor;stroke:none}
+.place-cnt{position:absolute;top:4px;right:4px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;display:grid;place-items:center;font-size:10px;font-weight:700;background:rgba(17,19,24,.68);color:#F5F4F2;backdrop-filter:blur(6px)}
+.place-sender{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;border:2px solid #F5F4F2;overflow:hidden;background:#e7d9ff;box-shadow:0 2px 6px rgba(33,27,78,.22)}
+.place-sender img{width:100%;height:100%;object-fit:cover;display:block}
+.place-name{width:100%;font-size:11.5px;font-weight:600;line-height:1.2;color:var(--pt,#211b4e);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.place-city{width:100%;font-size:10px;line-height:1.15;color:var(--pm,#575079);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-2px}
+.places-empty{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:16px;background:rgba(255,255,255,.45);font-size:12px;color:var(--pm,#575079)}
+
+/* Dark mode for Places */
+html[data-vt=dark] .places-sec{background:#333238;border:1px solid rgba(245,243,242,.09);box-shadow:0 8px 22px rgba(14,14,18,.3)}
+html[data-vt=dark] .places-head h2{color:#F5F3F2}
+html[data-vt=dark] .places-add{background:#25252A;border:1px solid rgba(245,243,242,.12);color:#F5F3F2}
+html[data-vt=dark] .places-add:hover{border-color:#F28BA8;color:#F28BA8}
+html[data-vt=dark] .place-ring{background:linear-gradient(135deg,#F28BA8,#A8C9E8);box-shadow:0 6px 16px rgba(14,14,18,.38)}
+html[data-vt=dark] .place-ring.viewed{background:rgba(245,243,242,.16);box-shadow:none}
+html[data-vt=dark] .place-thumb{border-color:#25252A;background:#25252A}
+html[data-vt=dark] .place-sender{border-color:#25252A;background:#333238}
+html[data-vt=dark] .place-name{color:#F5F3F2}
+html[data-vt=dark] .place-city{color:#929098}
+html[data-vt=dark] .places-empty{background:#25252A;color:#BDBBC2}
+
+/* Viewer place banner + View Location button */
+.sv-place-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:18px;background:rgba(17,19,24,.58);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.sv-place-meta{min-width:0;display:flex;flex-direction:column;gap:2px}
+.sv-place-meta b{font-size:13.5px;font-weight:700;color:#F5F4F2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv-place-meta small{font-size:11.5px;color:rgba(245,244,242,.78);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv-map-btn{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:99px;font-size:12px;font-weight:700;text-decoration:none;background:linear-gradient(115deg,#9BE7FF,#C8A9FF 55%,#FFB6D5);color:#211b4e;box-shadow:inset 0 1px 4px #fff,0 4px 14px rgba(0,0,0,.35);transition:transform .18s}
+.sv-map-btn:hover{transform:translateY(-1px)}
+.sv-map-btn svg{width:14px;height:14px;stroke-width:2.2}
+html[data-vt=dark] .sv-map-btn{background:#F28BA8;color:#25252A;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 4px 14px rgba(0,0,0,.4)}
+.sv-sample-pill{display:inline-flex;align-items:center;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:600;background:rgba(255,255,255,.16);color:rgba(245,244,242,.85);margin-left:5px}
+
+/* Location Picker Sheet (#lsheet) & Sharing Location Controls */
+.lsheet{z-index:34}
+.loc-pick-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;font-size:12px;font-weight:600;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.95);color:#211b4e;cursor:pointer}
+html[data-vt=dark] .loc-pick-btn{background:#333238;border-color:rgba(245,243,242,.15);color:#F5F3F2}
+.loc-sel-pill{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 11px;border-radius:16px;background:rgba(155,231,255,.22);border:1px solid rgba(155,231,255,.55);font-size:12px}
+html[data-vt=dark] .loc-sel-pill{background:rgba(168,201,232,.14);border-color:rgba(168,201,232,.32);color:#F5F3F2}
+.loc-sel-pill .tx{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
+.loc-sel-pill .tx b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.loc-sel-pill .tx small{font-size:11px;opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.loc-sel-acts{display:flex;gap:6px;flex-shrink:0}
+.loc-mini-btn{padding:4px 9px;border-radius:99px;font-size:11px;font-weight:600;background:rgba(255,255,255,.75);color:#211b4e}
+html[data-vt=dark] .loc-mini-btn{background:#25252A;color:#F5F3F2;border:1px solid rgba(245,243,242,.15)}
+.cam-prev-meta{padding:10px 14px 4px;background:rgba(17,19,24,.92);display:flex;flex-direction:column;gap:8px;border-top:1px solid rgba(255,255,255,.12)}
+.cam-prev-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cam-prev-in{flex:1;min-width:140px;height:36px;border-radius:99px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#F5F4F2;padding:0 13px;font-size:12.5px}
+.cam-prev-in::placeholder{color:rgba(245,244,242,.55)}
+.cam-prev-sel{height:36px;border-radius:99px;border:1px solid rgba(255,255,255,.22);background:#25252A;color:#F5F4F2;padding:0 10px;font-size:11.5px;font-weight:600}
+.cam-prev-meta .loc-sel-pill{color:#F5F4F2;background:rgba(155,231,255,.16);border-color:rgba(155,231,255,.45)}
+.cam-prev-meta .loc-pick-btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#F5F4F2}
 </style>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="ig" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="24"><stop offset="0" stop-color="#FFB6D5"/><stop offset="1" stop-color="#b47cff"/></linearGradient><linearGradient id="ig-noir" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="24"><stop offset="0" stop-color="#F28BA8"/><stop offset="1" stop-color="#F28BA8"/></linearGradient></defs></svg>
 <div class="modes"><button data-mode="web" id="m-web" class="on">Web app</button><button data-mode="phone" id="m-phone">Phone (V4 view)</button></div>
@@ -844,7 +914,17 @@ html[data-vt=dark] .bsheet header button{background:#25252A;border:1px solid rgb
     <button class="c-ic" data-c="search" aria-label="Search chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34" /> <circle cx="11" cy="11" r="8" /></svg></button>
     <button class="c-ic" data-c="menu" aria-label="Chat settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></svg></button></header>
    <input class="c-search" id="cq" type="text" placeholder="Search chats" aria-label="Search chats" hidden>
-   <div class="c-notes" id="cnotes"></div>
+   <section class="places-sec" id="places-sec" aria-label="Places">
+    <div class="places-head">
+     <h2>Places</h2>
+     <button type="button" class="places-add" id="places-share-btn" aria-label="Share a moment with location">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      <span>Share</span>
+     </button>
+    </div>
+    <div class="places-strip" id="places-strip"></div>
+   </section>
+   <div class="c-notes" id="cnotes" hidden></div>
    <div class="c-filters" id="cfilters"></div>
    <div class="c-rows" id="crows"></div>
   </div>
@@ -860,6 +940,7 @@ html[data-vt=dark] .bsheet header button{background:#25252A;border:1px solid rgb
  <!-- Backend-Driven Story Viewer & Shared Overlay Sheet -->
  <div class="sview" id="sview" hidden></div>
  <div class="bsheet" id="bsheet" hidden><div class="box" role="dialog" aria-labelledby="btt"><header><h2 id="btt"></h2><button id="bclose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></header><div class="bbody" id="bbody"></div></div></div>
+ <div class="bsheet lsheet" id="lsheet" hidden><div class="box" role="dialog" aria-labelledby="ltt"><header><h2 id="ltt">Add Location</h2><button id="lclose" aria-label="Close location picker"><svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></header><div class="bbody" id="lbody"></div></div></div>
 
  <div class="vybe-bubbles" id="vybe-bubbles" data-scr="cam" aria-hidden="true">
   <i class="vb vb1"></i>
@@ -1016,9 +1097,7 @@ let locMode='off';
 const av=(c,on=c.on)=>`<span class="c-av ${on?'on':''}">${c.a?`<i style="background-image:url(${A[c.a]})"></i>`:`<i>${c.g?C.users:c.ai?C.sparkles:esc(c.n[0])}</i>`}</span>`;
 const find=id=>chats.find(c=>c.id==id), prev=m=>m.del?'Message deleted':m.img||m.url?(m.vid?'Video':'Photo'):m.voice?'Voice message':m.t;
 function notesUI(){}
-function locUI(){const on=window.vybeLoc.get();if(on)locMode='on';else if(locMode=='on')locMode='off';
- q('cnotes').innerHTML=`<button class="c-note glass" data-c="myloc"><span class="c-av"><i>${locMode=='ghost'?C.ghost:locMode=='paused'?C.pause:C['map-pin']}</i></span><b>My location</b><small>${{on:'Sharing',off:'Off',paused:'Paused',ghost:'Ghost Mode'}[locMode]}</small></button>`+
- locs.map((l,i)=>`<button class="c-note glass" data-c="loc" data-id="${i}">${av(l,find({Shravani:2,Omkar:3,Nilesh:6}[l.n]).on)}<b>${l.n}</b><small>${l.p.replace('Near ','')}</small></button>`).join('')}
+function locUI(){/* Live-location strip replaced by Places feature */}
 function listUI(){persist();const vis=chats.filter(c=>!c.ai||aiOn),cnt={pinned:vis.filter(c=>c.pin).length,unread:vis.filter(c=>c.un).length};
  q('cfilters').innerHTML=['All','Pinned','Unread','Groups'].map(f=>{const k=f.toLowerCase();return`<button class="c-f ${k==filter?'on':''}" data-c="filter" data-id="${k}" aria-pressed="${k==filter}">${f}${cnt[k]?`<em>${cnt[k]}</em>`:''}</button>`}).join('');
  let r=vis.filter(c=>({all:1,pinned:c.pin,unread:c.un,groups:c.g})[filter]&&(!query||(c.n+' '+c.m.map(prev).join(' ')).toLowerCase().includes(query))).sort((a,b)=>(b.pin||0)-(a.pin||0));
@@ -1266,7 +1345,7 @@ setInterval(()=>{let ch=false;for(const c of chats){const k=c.m.filter(m=>!m.exp
 (async()=>{try{await DB.ready;const s=await DB.get('app','chats');
  if(s && !(s.chats||[]).some(c=>['Kirti','Keya','Aarav','Vedant'].includes(c.n))){uid=s.uid;chats=s.chats;for(const c of chats)for(const m of c.m)if(m.blob)m.url=URL.createObjectURL(m.blob);listUI();if(cur!==null)convUI(1)}
  if(!await DB.get('app','seed')){const b=await fetchBlob(A.fest);await saveMedia(4,b,{conv:4,name:'fest-night',contributor:'Nilesh',savedBy:'Nilesh'});await DB.put('app',{id:'seed'})}
-}catch(e){console.error(e)}window.__memReady=true})();
+}catch(e){console.error(e)}window.vybeDB=DB;window.__memReady=true})();
 
 locUI();DB.ready.then(()=>DB.get('app','chats')).then(s=>{if(!s)listUI();else setTimeout(listUI,300)},listUI);
 })();
@@ -1660,7 +1739,7 @@ el.onchange=e=>{const i=e.target,k=i.dataset.k;if(!k)return;S[k]=i.type=='checkb
  if(k=='Theme'){S.Theme=i.value;i.value=='System'?sys():setTheme(i.value.toLowerCase())}
  if(k=='Ghost Mode'||k=='Location sharing'){if(k=='Ghost Mode'?i.checked:!i.checked)window.vybeLoc?.set(false);else if(k=='Location sharing')window.vybeLoc?.set(true)}
  if(k=='VybeAI preferences'){try{localStorage.setItem('vybe-ai',i.checked?'on':'off')}catch(x){}say('Reload to update the chat list')}
- save();apply();say(k=='Report a Problem'?'Saved on this device, not sent':'Saved')};
+ save();apply();window.dispatchEvent(new CustomEvent('vybe:places-refresh'));say(k=='Report a Problem'?'Saved on this device, not sent':'Saved')};
 el.onclick=async e=>{const b=e.target.closest('[data-s]');if(!b)return;e.preventDefault();const{s,l,i}=b.dataset;
  if(s=='back'){if(cat===null&&el.querySelector('[type=search]')){el.hidden=true;app.classList.remove('st-open')}else home();return}
  if(s=='cat')return open(+i);
@@ -1856,7 +1935,7 @@ html[data-vt=dark] .st input::placeholder{color:#929098}
             <img src="${esc(st.avatar_url)}" alt="${esc(st.author_name)}">
             <div class="tx">
               <b>${esc(st.author_name)} <span style="font-weight:400;opacity:.75">${esc(st.author_handle)}</span></b>
-              <small>${esc(st.location)} · <span id="sv-views">${st.views} views</span></small>
+              <small>${st.location ? `${esc(st.location)} · ` : ''}<span id="sv-views">${st.views} views</span></small>
             </div>
             <button class="cbtn" style="position:static;width:36px;height:36px" id="sv-close" aria-label="Close story">
               <svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
@@ -1913,7 +1992,548 @@ html[data-vt=dark] .st input::placeholder{color:#929098}
     };
   }
 
+  function getPrivacyHeaders() {
+    let blocked = '';
+    let storyVis = 'Watchers';
+    try {
+      const s = JSON.parse(localStorage.getItem('vybe-settings') || '{}');
+      if (s['Blocked users']) blocked = String(s['Blocked users']);
+      if (s['Who can view my Stories']) storyVis = String(s['Who can view my Stories']);
+    } catch {}
+    return {
+      'X-Vybe-Viewer': 'me',
+      'X-Vybe-Blocked': blocked,
+      'X-Vybe-Story-Vis': storyVis,
+    };
+  }
+
+  // ==================== PLACES: LOCATION PICKER, STRIP & VIEWER ====================
+  let cachedPlaceGroups = [];
+
+  function closeLocationPicker() {
+    q('lsheet').hidden = true;
+    q('lbody').innerHTML = '';
+  }
+  q('lclose').onclick = closeLocationPicker;
+  q('lsheet').onclick = (e) => {
+    if (e.target.id === 'lsheet') closeLocationPicker();
+  };
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !q('lsheet').hidden) closeLocationPicker();
+  });
+
+  function openLocationPicker({ current = null, onSelect }) {
+    q('ltt').textContent = current ? 'Change Location' : 'Add Location';
+    q('lbody').innerHTML = `
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="text" id="loc-search-in" class="m-in" placeholder="Search café, mall, beach, city..." autocomplete="off">
+      </div>
+      <div class="c-btns">
+        <button type="button" class="pbtn q" id="loc-gps-btn">Use current location</button>
+        ${current ? '<button type="button" class="pbtn q" id="loc-clear-btn">Remove location</button>' : ''}
+      </div>
+      <div id="loc-status" style="font-size:12px;opacity:.78;display:none"></div>
+      <div id="loc-results" style="display:flex;flex-direction:column;gap:8px"></div>
+    `;
+    q('lsheet').hidden = false;
+
+    const statusEl = q('loc-status');
+    const resultsEl = q('loc-results');
+    const searchIn = q('loc-search-in');
+    let searchTimer = null;
+
+    const setStatus = (msg) => {
+      if (!msg) {
+        statusEl.style.display = 'none';
+        statusEl.textContent = '';
+      } else {
+        statusEl.style.display = 'block';
+        statusEl.textContent = msg;
+      }
+    };
+
+    const renderList = (places, queryText = '') => {
+      const rowsHtml = places
+        .map(
+          (p, idx) => `
+          <button type="button" class="prow" data-loc-idx="${idx}" style="text-align:left;cursor:pointer;width:100%">
+            <span class="t">
+              <b>${esc(p.name)}</b>
+              <small>${esc([p.address, p.city].filter(Boolean).join(', ') || p.category || 'Verified place')}</small>
+            </span>
+            <span class="pbtn q" style="min-height:30px;padding:5px 11px;font-size:11.5px">Select</span>
+          </button>`
+        )
+        .join('');
+
+      const trimmed = queryText.trim();
+      const hasExact = places.some((p) => p.name.toLowerCase() === trimmed.toLowerCase());
+      const customHtml =
+        trimmed.length >= 2 && !hasExact
+          ? `<button type="button" class="prow" id="loc-use-custom" style="text-align:left;cursor:pointer;width:100%">
+              <span class="t">
+                <b>Use "${esc(trimmed)}"</b>
+                <small>Manual place name (opens Google Maps search by name)</small>
+              </span>
+              <span class="pbtn" style="min-height:30px;padding:5px 11px;font-size:11.5px">Use</span>
+            </button>`
+          : '';
+
+      resultsEl.innerHTML = rowsHtml + customHtml || '<p style="margin:4px 0;opacity:.75">Type a place name to search.</p>';
+
+      resultsEl.querySelectorAll('[data-loc-idx]').forEach((btn) => {
+        btn.onclick = () => {
+          const picked = places[Number(btn.dataset.locIdx)];
+          closeLocationPicker();
+          onSelect(picked);
+        };
+      });
+      const customBtn = q('loc-use-custom');
+      if (customBtn) {
+        customBtn.onclick = () => {
+          closeLocationPicker();
+          onSelect({
+            placeId: '',
+            name: trimmed,
+            address: '',
+            city: '',
+            lat: null,
+            lng: null,
+          });
+        };
+      }
+    };
+
+    const runPlaceSearch = async (queryText) => {
+      try {
+        const data = await api(`/api/places/search?q=${encodeURIComponent(queryText)}`);
+        renderList(data.places || [], queryText);
+      } catch {
+        renderList([], queryText);
+      }
+    };
+
+    if (q('loc-clear-btn')) {
+      q('loc-clear-btn').onclick = () => {
+        closeLocationPicker();
+        onSelect(null);
+      };
+    }
+
+    q('loc-gps-btn').onclick = () => {
+      if (!navigator.geolocation) {
+        setStatus('Geolocation is not supported in this browser. Search or select a place below.');
+        return;
+      }
+      setStatus('Requesting current location permission...');
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          try {
+            const { latitude, longitude } = pos.coords;
+            const data = await api(`/api/places/reverse?lat=${encodeURIComponent(latitude)}&lng=${encodeURIComponent(longitude)}`);
+            if (data.place) {
+              setStatus('');
+              closeLocationPicker();
+              onSelect(data.place);
+              return;
+            }
+          } catch {
+            setStatus('Detected coordinates, but place lookup failed. Pick a place below.');
+          }
+        },
+        (err) => {
+          const msg =
+            err && err.code === 1
+              ? 'Location permission denied. Manual place search and suggestions still work below.'
+              : 'Could not detect current location. Search or pick a place manually below.';
+          setStatus(msg);
+        },
+        { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+      );
+    };
+
+    searchIn.oninput = (e) => {
+      clearTimeout(searchTimer);
+      const val = e.target.value;
+      searchTimer = setTimeout(() => runPlaceSearch(val), 180);
+    };
+
+    runPlaceSearch('');
+    setTimeout(() => searchIn.focus(), 40);
+  }
+
+  function renderSelectedLocationBadge(container, selectedLoc, onChange, onRemove) {
+    if (!container) return;
+    if (!selectedLoc) {
+      container.innerHTML = `
+        <button type="button" class="loc-pick-btn" data-loc-open>
+          <svg viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>Add Location (optional)</span>
+        </button>`;
+      container.querySelector('[data-loc-open]').onclick = onChange;
+      return;
+    }
+    const sub = [selectedLoc.address, selectedLoc.city].filter(Boolean).join(', ');
+    container.innerHTML = `
+      <div class="loc-sel-pill">
+        <span class="tx">
+          <b>📍 ${esc(selectedLoc.name)}</b>
+          ${sub ? `<small>${esc(sub)}</small>` : '<small>Custom place name</small>'}
+        </span>
+        <span class="loc-sel-acts">
+          <button type="button" class="loc-mini-btn" data-loc-chg>Change</button>
+          <button type="button" class="loc-mini-btn" data-loc-rem aria-label="Remove location">×</button>
+        </span>
+      </div>`;
+    container.querySelector('[data-loc-chg]').onclick = onChange;
+    container.querySelector('[data-loc-rem]').onclick = onRemove;
+  }
+
+  function buildGoogleMapsUrl(moment) {
+    if (moment.lat != null && moment.lng != null && Number.isFinite(Number(moment.lat)) && Number.isFinite(Number(moment.lng))) {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${Number(moment.lat)},${Number(moment.lng)}`)}`;
+    }
+    const parts = [moment.placeName, moment.address, moment.city].filter(Boolean);
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(parts.join(', '))}`;
+  }
+
+  function getActivePlaceGroups() {
+    const now = Date.now();
+    return cachedPlaceGroups
+      .map((g) => {
+        const validMoments = (g.moments || []).filter((m) => m.expiresAt == null || m.expiresAt > now);
+        return {
+          ...g,
+          moments: validMoments,
+          hasUnviewed: validMoments.some((m) => !m.viewedByMe),
+        };
+      })
+      .filter((g) => g.moments.length > 0);
+  }
+
+  function renderPlacesStrip() {
+    const strip = q('places-strip');
+    if (!strip) return;
+    const activeGroups = getActivePlaceGroups();
+
+    if (!activeGroups.length) {
+      strip.innerHTML = `
+        <div class="places-empty">
+          <span>No Places shared yet. Tag a café, mall or spot when sharing!</span>
+          <button type="button" class="loc-mini-btn" id="places-empty-cam">Open Camera</button>
+        </div>`;
+      const btn = q('places-empty-cam');
+      if (btn) btn.onclick = () => go('cam');
+      return;
+    }
+
+    strip.innerHTML = activeGroups
+      .map((g) => {
+        const lead = g.moments[0];
+        const countBadge = g.moments.length > 1 ? `<span class="place-cnt">${g.moments.length}</span>` : '';
+        const vidBadge =
+          lead.mediaType === 'video'
+            ? `<span class="place-vid-tag" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3-1.7l11 6.5a2 2 0 0 1 0 3.4L8 19.7A2 2 0 0 1 5 18z"/></svg></span>`
+            : '';
+        const cityLabel = g.city || g.address || '';
+        return `
+          <button type="button" class="place-tile" data-place-key="${esc(g.groupKey)}" aria-label="${esc(g.placeName)}${cityLabel ? ', ' + esc(cityLabel) : ''} (${g.moments.length} moment${g.moments.length > 1 ? 's' : ''})">
+            <span class="place-ring ${g.hasUnviewed ? '' : 'viewed'}">
+              <span class="place-thumb">
+                ${
+                  lead.mediaType === 'video'
+                    ? `<video src="${esc(lead.mediaRef)}#t=0.1" muted playsinline preload="metadata"></video>`
+                    : `<img src="${esc(lead.mediaRef)}" alt="${esc(g.placeName)}">`
+                }
+                ${vidBadge}
+                ${countBadge}
+              </span>
+              <span class="place-sender" title="${esc(lead.senderName)}">
+                <img src="${esc(lead.avatarUrl)}" alt="${esc(lead.senderName)}">
+              </span>
+            </span>
+            <span class="place-name">${esc(g.placeName)}</span>
+            ${cityLabel ? `<span class="place-city">${esc(cityLabel)}</span>` : ''}
+          </button>`;
+      })
+      .join('');
+
+    strip.querySelectorAll('[data-place-key]').forEach((btn) => {
+      btn.onclick = () => openPlacesViewer(btn.dataset.placeKey, 0);
+    });
+  }
+
+  async function refreshPlaces() {
+    try {
+      const data = await api('/api/places', { headers: getPrivacyHeaders() });
+      cachedPlaceGroups = data.groups || [];
+      window.vybeDB?.put?.('app', { id: 'places_cache', groups: cachedPlaceGroups, updatedAt: Date.now() }).catch(() => {});
+      renderPlacesStrip();
+    } catch {
+      try {
+        const cached = await window.vybeDB?.get?.('app', 'places_cache');
+        if (cached?.groups) {
+          cachedPlaceGroups = cached.groups;
+          renderPlacesStrip();
+        }
+      } catch {}
+    }
+  }
+
+  function openPlacesViewer(groupKey, momentIdx = 0) {
+    const group = getActivePlaceGroups().find((g) => g.groupKey === groupKey);
+    if (!group || !group.moments?.length) return;
+    let idx = Math.max(0, Math.min(momentIdx, group.moments.length - 1));
+    const m = group.moments[idx];
+
+    // Mark viewed in backend + local cache
+    if (!m.viewedByMe) {
+      m.viewedByMe = true;
+      group.hasUnviewed = group.moments.some((x) => !x.viewedByMe);
+      renderPlacesStrip();
+      api(`/api/places/${encodeURIComponent(m.id)}/view`, {
+        method: 'POST',
+        headers: getPrivacyHeaders(),
+      }).catch(() => {});
+    }
+
+    const timeStr = new Date(m.createdAt).toLocaleString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+    const addrLine = [m.address, m.city].filter(Boolean).join(', ');
+    const mapsUrl = buildGoogleMapsUrl(m);
+    const audienceLabel =
+      m.audience === 'only_me'
+        ? 'Only Me'
+        : m.audience === 'close_friends'
+          ? 'Close Friends'
+          : m.audience === 'selected'
+            ? 'Selected Friends'
+            : '';
+
+    const sv = q('sview');
+    sv.hidden = false;
+    sv.innerHTML = `
+      <div class="sview-card">
+        ${
+          m.mediaType === 'video'
+            ? `<video class="sview-media" src="${esc(m.mediaRef)}" controls autoplay loop playsinline></video>`
+            : `<img class="sview-media" src="${esc(m.mediaRef)}" alt="${esc(m.caption || m.placeName)}">`
+        }
+        <div class="sview-scrim"></div>
+        <div class="sview-top">
+          <div class="sview-bars">
+            ${group.moments.map((_, i) => `<i class="${i <= idx ? 'done' : ''}" data-pv-bar="${i}" style="cursor:pointer"></i>`).join('')}
+          </div>
+          <div class="sview-head">
+            <img src="${esc(m.avatarUrl)}" alt="${esc(m.senderName)}">
+            <div class="tx">
+              <b>${esc(m.senderName)} <span style="font-weight:400;opacity:.75">${esc(m.senderHandle)}</span>${m.isSample ? '<span class="sv-sample-pill">Sample</span>' : ''}${audienceLabel ? `<span class="sv-sample-pill">${esc(audienceLabel)}</span>` : ''}</b>
+              <small>${esc(timeStr)}</small>
+            </div>
+            ${
+              m.isMine
+                ? `<button class="cbtn" style="position:static;width:36px;height:36px" id="pv-del" aria-label="Delete moment" title="Delete moment">
+                    <svg viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                   </button>`
+                : ''
+            }
+            <button class="cbtn" style="position:static;width:36px;height:36px" id="sv-close" aria-label="Close places viewer">
+              <svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
+        </div>
+        ${
+          idx > 0
+            ? `<button class="sview-arrow" style="left:10px" id="sv-prev" aria-label="Previous moment"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>`
+            : ''
+        }
+        ${
+          idx < group.moments.length - 1
+            ? `<button class="sview-arrow" style="right:10px" id="sv-next" aria-label="Next moment"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>`
+            : ''
+        }
+        <div class="sview-bot">
+          ${m.caption ? `<p>${esc(m.caption)}</p>` : ''}
+          <div class="sv-place-card">
+            <div class="sv-place-meta">
+              <b>${esc(m.placeName)}</b>
+              ${addrLine ? `<small>${esc(addrLine)}</small>` : ''}
+            </div>
+            <a class="sv-map-btn" id="pv-maps-link" href="${esc(mapsUrl)}" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>View Location</span>
+            </a>
+          </div>
+          ${
+            !m.isMine
+              ? `<form class="sview-form" id="pv-reply-form">
+                  <input type="text" id="pv-reply-in" placeholder="Reply to ${esc(m.senderName)}..." autocomplete="off">
+                  <button type="submit" class="pbtn" style="min-height:42px">Send</button>
+                </form>`
+              : ''
+          }
+        </div>
+      </div>
+    `;
+
+    const closeViewer = () => {
+      sv.hidden = true;
+      sv.innerHTML = '';
+      document.removeEventListener('keydown', onPlaceKey);
+    };
+    const onPlaceKey = (ev) => {
+      if (sv.hidden) return;
+      if (ev.key === 'Escape') closeViewer();
+      if (ev.key === 'ArrowRight' && idx < group.moments.length - 1) {
+        document.removeEventListener('keydown', onPlaceKey);
+        openPlacesViewer(groupKey, idx + 1);
+      }
+      if (ev.key === 'ArrowLeft' && idx > 0) {
+        document.removeEventListener('keydown', onPlaceKey);
+        openPlacesViewer(groupKey, idx - 1);
+      }
+    };
+    document.addEventListener('keydown', onPlaceKey);
+
+    q('sv-close').onclick = closeViewer;
+    if (q('sv-prev')) q('sv-prev').onclick = () => { document.removeEventListener('keydown', onPlaceKey); openPlacesViewer(groupKey, idx - 1); };
+    if (q('sv-next')) q('sv-next').onclick = () => { document.removeEventListener('keydown', onPlaceKey); openPlacesViewer(groupKey, idx + 1); };
+    sv.querySelectorAll('[data-pv-bar]').forEach((bar) => {
+      bar.onclick = () => {
+        document.removeEventListener('keydown', onPlaceKey);
+        openPlacesViewer(groupKey, Number(bar.dataset.pvBar));
+      };
+    });
+
+    if (q('pv-del')) {
+      q('pv-del').onclick = async () => {
+        try {
+          await api(`/api/places/${encodeURIComponent(m.id)}`, {
+            method: 'DELETE',
+            headers: getPrivacyHeaders(),
+          });
+          closeViewer();
+          await Promise.all([refreshPlaces(), refreshStoriesStrip()]);
+          say('Moment deleted');
+        } catch (err) {
+          say(err?.message || 'Could not delete moment');
+        }
+      };
+    }
+
+    if (q('pv-reply-form')) {
+      q('pv-reply-form').onsubmit = (ev) => {
+        ev.preventDefault();
+        const text = q('pv-reply-in').value.trim();
+        if (!text) return;
+        window.vybePushStoryReply?.(m.senderName.split(' ')[0], `[${m.placeName}] ${text}`);
+        q('pv-reply-in').value = '';
+        say(`Sent reply to ${m.senderName}`);
+      };
+    }
+  }
+
+  function openSharePlaceModal() {
+    let selectedLoc = null;
+    openSheet(
+      'Share a Moment',
+      `
+      <form id="place-share-form" style="display:flex;flex-direction:column;gap:10px">
+        <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">
+          Choose Photo or Video
+          <input type="file" id="ps-file" accept="image/*,video/*" class="m-in" required>
+        </label>
+        <input type="text" id="ps-caption" class="m-in" placeholder="Write a caption (optional)...">
+        <div id="ps-loc-slot"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <select id="ps-aud" class="m-in" style="flex:1;min-width:130px" aria-label="Sharing audience">
+            <option value="friends">Audience: Friends</option>
+            <option value="close_friends">Audience: Close Friends</option>
+            <option value="only_me">Audience: Only Me</option>
+          </select>
+          <select id="ps-ttl" class="m-in" style="flex:1;min-width:120px" aria-label="Disappearing duration">
+            <option value="86400">Expires: 24 hours</option>
+            <option value="3600">Expires: 1 hour</option>
+            <option value="10">Expires: 10s (demo)</option>
+          </select>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px">
+          <input type="checkbox" id="ps-also-story" checked style="width:18px;height:18px;accent-color:#7047d6">
+          <span>Also post to Stories</span>
+        </label>
+        <div class="c-btns">
+          <button type="submit" class="pbtn">Share Moment</button>
+          <button type="button" class="pbtn q" id="ps-open-cam">Use Camera</button>
+        </div>
+      </form>
+    `
+    );
+
+    const syncLocSlot = () => {
+      renderSelectedLocationBadge(
+        q('ps-loc-slot'),
+        selectedLoc,
+        () => openLocationPicker({ current: selectedLoc, onSelect: (loc) => { selectedLoc = loc; syncLocSlot(); } }),
+        () => { selectedLoc = null; syncLocSlot(); }
+      );
+    };
+    syncLocSlot();
+
+    q('ps-open-cam').onclick = () => {
+      closeSheet();
+      go('cam');
+    };
+
+    q('place-share-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const file = q('ps-file').files?.[0];
+      if (!file) return;
+      try {
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('caption', q('ps-caption').value.trim());
+        fd.append('audience', q('ps-aud').value);
+        fd.append('ttlSeconds', q('ps-ttl').value);
+        if (selectedLoc) {
+          fd.append('placeId', selectedLoc.placeId || '');
+          fd.append('placeName', selectedLoc.name || '');
+          fd.append('address', selectedLoc.address || '');
+          fd.append('city', selectedLoc.city || '');
+          if (selectedLoc.lat != null) fd.append('placeLat', String(selectedLoc.lat));
+          if (selectedLoc.lng != null) fd.append('placeLng', String(selectedLoc.lng));
+          if (selectedLoc.lat != null) fd.append('lat', String(selectedLoc.lat));
+          if (selectedLoc.lng != null) fd.append('lng', String(selectedLoc.lng));
+          fd.append('publishAsStory', q('ps-also-story').checked ? 'true' : 'false');
+          await api('/api/places', { method: 'POST', body: fd });
+          closeSheet();
+          await Promise.all([refreshPlaces(), refreshStoriesStrip()]);
+          say('Shared to Places!');
+        } else {
+          // No location attached: post as Story only (never auto-attaches a location!)
+          fd.append('authorName', 'Siddharth');
+          fd.append('authorHandle', '@siddharth.v');
+          fd.append('location', '');
+          await api('/api/stories', { method: 'POST', body: fd });
+          closeSheet();
+          await refreshStoriesStrip();
+          say('Shared without location!');
+        }
+      } catch (err) {
+        say(err?.message || 'Could not share moment');
+      }
+    };
+  }
+
+  if (q('places-share-btn')) {
+    q('places-share-btn').onclick = openSharePlaceModal;
+  }
+
   function openAddStoryModal() {
+    let selectedLoc = null;
     openSheet(
       'Post a New Story',
       `
@@ -1923,7 +2543,19 @@ html[data-vt=dark] .st input::placeholder{color:#929098}
           <input type="file" id="st-file" accept="image/*,video/*" class="m-in" required>
         </label>
         <input type="text" id="st-caption" class="m-in" placeholder="Write a story caption...">
-        <input type="text" id="st-location" class="m-in" value="Kothrud, Pune" placeholder="Location">
+        <div id="st-loc-slot"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <select id="st-aud" class="m-in" style="flex:1;min-width:130px" aria-label="Story audience">
+            <option value="friends">Audience: Friends</option>
+            <option value="close_friends">Audience: Close Friends</option>
+            <option value="only_me">Audience: Only Me</option>
+          </select>
+          <select id="st-ttl" class="m-in" style="flex:1;min-width:120px" aria-label="Story duration">
+            <option value="86400">Expires: 24 hours</option>
+            <option value="3600">Expires: 1 hour</option>
+            <option value="10">Expires: 10s (demo)</option>
+          </select>
+        </div>
         <input type="text" id="st-song" class="m-in" placeholder="Song or mood (optional)">
         <div class="c-btns">
           <button type="submit" class="pbtn">Publish Story</button>
@@ -1932,6 +2564,16 @@ html[data-vt=dark] .st input::placeholder{color:#929098}
       </form>
     `
     );
+    const syncLocSlot = () => {
+      renderSelectedLocationBadge(
+        q('st-loc-slot'),
+        selectedLoc,
+        () => openLocationPicker({ current: selectedLoc, onSelect: (loc) => { selectedLoc = loc; syncLocSlot(); } }),
+        () => { selectedLoc = null; syncLocSlot(); }
+      );
+    };
+    syncLocSlot();
+
     q('st-open-cam').onclick = () => {
       closeSheet();
       go('cam');
@@ -1940,17 +2582,30 @@ html[data-vt=dark] .st input::placeholder{color:#929098}
       e.preventDefault();
       const file = q('st-file').files?.[0];
       if (!file) return;
-      const fd = new FormData();
-      fd.append('file', file);
-      fd.append('authorName', 'Siddharth');
-      fd.append('authorHandle', '@siddharth.v');
-      fd.append('caption', q('st-caption').value.trim() || 'Shared from Vybechat');
-      fd.append('location', q('st-location').value.trim() || 'Pune');
-      fd.append('song', q('st-song').value.trim());
-      await api('/api/stories', { method: 'POST', body: fd });
-      closeSheet();
-      await refreshStoriesStrip();
-      say('Story published!');
+      try {
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('authorName', 'Siddharth');
+        fd.append('authorHandle', '@siddharth.v');
+        fd.append('caption', q('st-caption').value.trim() || 'Shared from Vybechat');
+        fd.append('song', q('st-song').value.trim());
+        fd.append('audience', q('st-aud').value);
+        fd.append('ttlSeconds', q('st-ttl').value);
+        if (selectedLoc) {
+          fd.append('placeId', selectedLoc.placeId || '');
+          fd.append('placeName', selectedLoc.name || '');
+          fd.append('placeAddress', selectedLoc.address || '');
+          fd.append('placeCity', selectedLoc.city || '');
+          if (selectedLoc.lat != null) fd.append('placeLat', String(selectedLoc.lat));
+          if (selectedLoc.lng != null) fd.append('placeLng', String(selectedLoc.lng));
+        }
+        await api('/api/stories', { method: 'POST', body: fd });
+        closeSheet();
+        await Promise.all([refreshStoriesStrip(), refreshPlaces()]);
+        say(selectedLoc ? 'Story & Place shared!' : 'Story published!');
+      } catch (err) {
+        say(err?.message || 'Could not publish story');
+      }
     };
   }
 
@@ -2880,6 +3535,8 @@ html[data-vt=dark] .st input::placeholder{color:#929098}
     const prev = q('cam-prev');
     const objUrl = blob ? URL.createObjectURL(blob) : dataUrl;
     const label = `${filterName}${lensName && lensName !== 'No Lens' ? ' + ' + lensName : ''}`;
+    let selectedLoc = null;
+
     prev.hidden = false;
     prev.innerHTML = `
       ${
@@ -2887,13 +3544,43 @@ html[data-vt=dark] .st input::placeholder{color:#929098}
           ? `<video class="cam-prev-media" src="${objUrl}" controls autoplay loop playsinline></video>`
           : `<img class="cam-prev-media" src="${objUrl}" alt="Captured preview">`
       }
+      <div class="cam-prev-meta">
+        <div class="cam-prev-row">
+          <input type="text" id="cp-caption" class="cam-prev-in" placeholder="Add a caption (optional)...">
+          <select id="cp-aud" class="cam-prev-sel" aria-label="Sharing audience">
+            <option value="friends">Friends</option>
+            <option value="close_friends">Close Friends</option>
+            <option value="only_me">Only Me</option>
+          </select>
+          <select id="cp-ttl" class="cam-prev-sel" aria-label="Expiry">
+            <option value="86400">24h</option>
+            <option value="3600">1h</option>
+            <option value="10">10s</option>
+          </select>
+        </div>
+        <div id="cp-loc-slot"></div>
+      </div>
       <div class="cam-prev-bar">
         <button class="pbtn q" id="cp-retake">Retake</button>
-        <button class="pbtn" id="cp-save">Save Capture</button>
+        <button class="pbtn q" id="cp-save">Save Capture</button>
         <button class="pbtn" id="cp-story">Post Story</button>
+        <button class="pbtn" id="cp-place" hidden>Share to Places</button>
         ${mediaType === 'video' ? '<button class="pbtn" id="cp-shuffle">Post to Shuffle</button>' : ''}
       </div>
     `;
+
+    const syncCapLocSlot = () => {
+      renderSelectedLocationBadge(
+        q('cp-loc-slot'),
+        selectedLoc,
+        () => openLocationPicker({ current: selectedLoc, onSelect: (loc) => { selectedLoc = loc; syncCapLocSlot(); } }),
+        () => { selectedLoc = null; syncCapLocSlot(); }
+      );
+      const placeBtn = q('cp-place');
+      if (placeBtn) placeBtn.hidden = !selectedLoc;
+    };
+    syncCapLocSlot();
+
     const closePrev = () => {
       if (blob) URL.revokeObjectURL(objUrl);
       prev.hidden = true;
@@ -2901,25 +3588,54 @@ html[data-vt=dark] .st input::placeholder{color:#929098}
     };
     q('cp-retake').onclick = closePrev;
 
-    const persistCapture = async (publishAsStory = false) => {
+    const persistCapture = async ({ publishAsStory = false, shareToPlaces = false } = {}) => {
+      const capText = (q('cp-caption')?.value || '').trim() || `${label} ${mediaType === 'video' ? 'video' : 'capture'}`;
+      const audience = q('cp-aud')?.value || 'friends';
+      const ttlSeconds = q('cp-ttl')?.value || '86400';
+
       if (blob) {
         const fd = new FormData();
         fd.append('file', blob, `vybe-${Date.now()}.webm`);
         fd.append('filterName', label);
-        fd.append('caption', `${label} video`);
+        fd.append('caption', capText);
+        fd.append('audience', audience);
+        fd.append('ttlSeconds', ttlSeconds);
         if (publishAsStory) fd.append('publishAsStory', 'true');
+        if (shareToPlaces) fd.append('shareToPlaces', 'true');
+        if (selectedLoc) {
+          fd.append('placeId', selectedLoc.placeId || '');
+          fd.append('placeName', selectedLoc.name || '');
+          fd.append('placeAddress', selectedLoc.address || '');
+          fd.append('placeCity', selectedLoc.city || '');
+          if (selectedLoc.lat != null) fd.append('placeLat', String(selectedLoc.lat));
+          if (selectedLoc.lng != null) fd.append('placeLng', String(selectedLoc.lng));
+        }
         return api('/api/camera/captures', { method: 'POST', body: fd });
       }
       return api('/api/camera/captures', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dataUrl, filterName: label, caption: `${label} capture`, publishAsStory }),
+        body: JSON.stringify({
+          dataUrl,
+          filterName: label,
+          caption: capText,
+          publishAsStory,
+          shareToPlaces,
+          audience,
+          ttlSeconds,
+          placeId: selectedLoc?.placeId || '',
+          placeName: selectedLoc?.name || '',
+          placeAddress: selectedLoc?.address || '',
+          placeCity: selectedLoc?.city || '',
+          placeLat: selectedLoc?.lat ?? null,
+          placeLng: selectedLoc?.lng ?? null,
+        }),
       });
     };
 
     q('cp-save').onclick = async () => {
       try {
-        const saved = await persistCapture(false);
+        const saved = await persistCapture({ publishAsStory: false, shareToPlaces: false });
         if (saved.capture?.media_type === 'image') q('cam-gal').style.backgroundImage = `url(${saved.capture.media_url})`;
         say('Saved to Camera Gallery!');
         closePrev();
@@ -2931,13 +3647,26 @@ html[data-vt=dark] .st input::placeholder{color:#929098}
 
     q('cp-story').onclick = async () => {
       try {
-        const saved = await persistCapture(true);
+        const saved = await persistCapture({ publishAsStory: true, shareToPlaces: Boolean(selectedLoc) });
         if (saved.capture?.media_type === 'image') q('cam-gal').style.backgroundImage = `url(${saved.capture.media_url})`;
-        await refreshStoriesStrip();
-        say('Posted to Stories!');
+        await Promise.all([refreshStoriesStrip(), refreshPlaces()]);
+        say(selectedLoc ? 'Posted to Stories & Places!' : 'Posted to Stories!');
         closePrev();
       } catch {
         say('Could not post story');
+      }
+    };
+
+    q('cp-place').onclick = async () => {
+      if (!selectedLoc) return;
+      try {
+        const saved = await persistCapture({ publishAsStory: false, shareToPlaces: true });
+        if (saved.capture?.media_type === 'image') q('cam-gal').style.backgroundImage = `url(${saved.capture.media_url})`;
+        await refreshPlaces();
+        say(`Shared to Places (${selectedLoc.name})!`);
+        closePrev();
+      } catch {
+        say('Could not share to Places');
       }
     };
 
@@ -2947,7 +3676,8 @@ html[data-vt=dark] .st input::placeholder{color:#929098}
           const fd = new FormData();
           fd.append('video', blob, `vybe-shuffle-${Date.now()}.webm`);
           fd.append('title', `${label} · Camera Cut`);
-          fd.append('caption', `Recorded live in Vybechat Camera (${label})`);
+          fd.append('caption', (q('cp-caption')?.value || '').trim() || `Recorded live in Vybechat Camera (${label})`);
+          if (selectedLoc?.name) fd.append('location', [selectedLoc.name, selectedLoc.city].filter(Boolean).join(', '));
           await api('/api/spotlight', { method: 'POST', body: fd });
           say('Posted video to Shuffle!');
           closePrev();
@@ -3063,23 +3793,110 @@ html[data-vt=dark] .st input::placeholder{color:#929098}
     );
 
     q('bbody').querySelectorAll('[data-cap-story]').forEach((btn) => {
-      btn.onclick = async () => {
+      btn.onclick = () => {
         const cap = captures.find((x) => x.id === btn.dataset.capStory);
         if (!cap) return;
-        await api('/api/stories', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            authorName: 'Siddharth',
-            authorHandle: '@siddharth.v',
-            mediaUrl: cap.media_url,
-            mediaType: cap.media_type,
-            caption: `Shot with ${cap.filter_name}`,
-            location: 'Kothrud, Pune',
-          }),
-        });
-        await refreshStoriesStrip();
-        say('Posted capture to Stories!');
+        let capLoc = null;
+        openSheet(
+          'Share Capture',
+          `
+          <div style="border-radius:18px;overflow:hidden;background:#111318;max-height:220px">
+            ${
+              cap.media_type === 'video'
+                ? `<video src="${esc(cap.media_url)}" controls playsinline muted style="width:100%;max-height:220px;object-fit:cover;display:block"></video>`
+                : `<img src="${esc(cap.media_url)}" alt="${esc(cap.filter_name)}" style="width:100%;max-height:220px;object-fit:cover;display:block">`
+            }
+          </div>
+          <input type="text" id="cap-share-caption" class="m-in" value="${esc(cap.caption || `Shot with ${cap.filter_name}`)}" placeholder="Caption...">
+          <div id="cap-share-loc-slot"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select id="cap-share-aud" class="m-in" style="flex:1;min-width:130px" aria-label="Audience">
+              <option value="friends">Audience: Friends</option>
+              <option value="close_friends">Audience: Close Friends</option>
+              <option value="only_me">Audience: Only Me</option>
+            </select>
+            <select id="cap-share-ttl" class="m-in" style="flex:1;min-width:120px" aria-label="Duration">
+              <option value="86400">Expires: 24 hours</option>
+              <option value="3600">Expires: 1 hour</option>
+              <option value="10">Expires: 10s (demo)</option>
+            </select>
+          </div>
+          <div class="c-btns">
+            <button type="button" class="pbtn" id="cap-post-story">Post Story</button>
+            <button type="button" class="pbtn" id="cap-post-places" hidden>Share to Places</button>
+            <button type="button" class="pbtn q" id="cap-post-back">Back</button>
+          </div>
+        `
+        );
+        const syncCapLoc = () => {
+          renderSelectedLocationBadge(
+            q('cap-share-loc-slot'),
+            capLoc,
+            () => openLocationPicker({ current: capLoc, onSelect: (loc) => { capLoc = loc; syncCapLoc(); } }),
+            () => { capLoc = null; syncCapLoc(); }
+          );
+          if (q('cap-post-places')) q('cap-post-places').hidden = !capLoc;
+        };
+        syncCapLoc();
+
+        q('cap-post-back').onclick = openCameraGallery;
+
+        q('cap-post-story').onclick = async () => {
+          try {
+            await api('/api/stories', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                authorName: 'Siddharth',
+                authorHandle: '@siddharth.v',
+                mediaUrl: cap.media_url,
+                mediaType: cap.media_type,
+                caption: (q('cap-share-caption')?.value || '').trim(),
+                audience: q('cap-share-aud')?.value || 'friends',
+                ttlSeconds: q('cap-share-ttl')?.value || '86400',
+                placeId: capLoc?.placeId || '',
+                placeName: capLoc?.name || '',
+                placeAddress: capLoc?.address || '',
+                placeCity: capLoc?.city || '',
+                placeLat: capLoc?.lat ?? null,
+                placeLng: capLoc?.lng ?? null,
+              }),
+            });
+            closeSheet();
+            await Promise.all([refreshStoriesStrip(), refreshPlaces()]);
+            say(capLoc ? 'Posted to Stories & Places!' : 'Posted capture to Stories!');
+          } catch (err) {
+            say(err?.message || 'Could not post story');
+          }
+        };
+
+        q('cap-post-places').onclick = async () => {
+          if (!capLoc) return;
+          try {
+            await api('/api/places', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                mediaUrl: cap.media_url,
+                mediaType: cap.media_type,
+                caption: (q('cap-share-caption')?.value || '').trim(),
+                audience: q('cap-share-aud')?.value || 'friends',
+                ttlSeconds: q('cap-share-ttl')?.value || '86400',
+                placeId: capLoc.placeId || '',
+                placeName: capLoc.name || '',
+                address: capLoc.address || '',
+                city: capLoc.city || '',
+                lat: capLoc.lat ?? null,
+                lng: capLoc.lng ?? null,
+              }),
+            });
+            closeSheet();
+            await refreshPlaces();
+            say(`Shared to Places (${capLoc.name})!`);
+          } catch (err) {
+            say(err?.message || 'Could not share to Places');
+          }
+        };
       };
     });
 
@@ -3172,6 +3989,7 @@ html[data-vt=dark] .st input::placeholder{color:#929098}
         const res = await api(`/api/friends/${encodeURIComponent(btn.dataset.addFriend)}/toggle`, { method: 'POST' });
         btn.textContent = res.isAdded ? 'Added ✓' : 'Add';
         btn.classList.toggle('q', res.isAdded);
+        refreshPlaces();
       };
     });
   };
@@ -3184,14 +4002,29 @@ html[data-vt=dark] .st input::placeholder{color:#929098}
       startCompositorLoop();
       startLiveWebcam();
     }
+    if (dest === 'chat') {
+      refreshPlaces();
+    }
     if (dest === 'spot') {
       loadSpotlight();
     }
   });
 
+  window.addEventListener('vybe:places-refresh', () => {
+    refreshPlaces();
+  });
+
+  // Periodic pruning & refresh of expiring Places moments
+  setInterval(() => {
+    if (!q('chat')?.hidden) {
+      renderPlacesStrip();
+    }
+  }, 5000);
+
   // Boot Camera-First Experience + Hydrate Backend Data
   go('cam');
   refreshStoriesStrip();
+  refreshPlaces();
   loadDiscover('for-you');
   api('/api/camera/captures')
     .then((d) => {
