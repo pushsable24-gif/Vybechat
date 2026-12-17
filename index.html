@@ -322,23 +322,148 @@ background:radial-gradient(75% 38% at 0% 4%,rgba(155,231,255,.95),transparent 72
 .c-place{display:none}
 .c-note{padding:12px 6px;gap:4px}.c-note .c-av{width:58px;height:58px;margin-bottom:3px}.c-note small{width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* ===== FLOATING SIGNATURE BUBBLES ACROSS SCREENS ===== */
-.vybe-bubbles{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
-.vybe-bubbles .vb{position:absolute;border-radius:50%;pointer-events:none;will-change:transform,opacity;
- background:radial-gradient(circle at 28% 24%,rgba(255,255,255,.78) 0 5%,rgba(255,255,255,.18) 18%,transparent 52%),radial-gradient(circle,transparent 56%,rgba(155,231,255,.26) 74%,rgba(200,169,255,.28) 88%,rgba(255,182,213,.42));
- border:1px solid rgba(255,255,255,.45);box-shadow:inset 0 0 10px rgba(255,255,255,.24)}
+/* ===== FLOATING SIGNATURE SOAP BUBBLES ACROSS ALL SCREENS ===== */
+.vybe-bubbles{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.app.st-open .vybe-bubbles{z-index:31}
+.vybe-bubbles .vb{
+ position:absolute;border-radius:50%;pointer-events:none;will-change:transform,opacity;
+ background:
+  radial-gradient(circle at 50% 50%,rgba(255,255,255,.04) 42%,rgba(168,201,232,.26) 64%,rgba(169,217,178,.24) 78%,rgba(242,139,168,.4) 90%,rgba(242,205,121,.34) 100%),
+  radial-gradient(circle at 74% 26%,rgba(242,139,168,.22),transparent 48%),
+  radial-gradient(circle at 24% 78%,rgba(168,201,232,.26),transparent 50%);
+ border:1.5px solid rgba(255,255,255,.78);
+ box-shadow:
+  inset 4px 5px 12px rgba(255,255,255,.82),
+  inset -5px -6px 14px rgba(242,139,168,.42),
+  inset 2px -4px 10px rgba(168,201,232,.38),
+  0 0 16px rgba(168,201,232,.36),
+  0 6px 18px rgba(92,66,170,.16)
+}
+.vybe-bubbles .vb::before{
+ content:"";position:absolute;top:13%;left:16%;width:38%;height:20%;border-radius:50%;
+ transform:rotate(-32deg);
+ background:radial-gradient(ellipse at center,rgba(255,255,255,.95) 0%,rgba(255,255,255,.35) 62%,transparent 100%);
+ box-shadow:14px 10px 0 -4px rgba(255,255,255,.55)
+}
+.vybe-bubbles .vb::after{
+ content:"";position:absolute;bottom:11%;right:13%;width:30%;height:14%;border-radius:50%;
+ transform:rotate(-26deg);opacity:.85;
+ background:linear-gradient(95deg,rgba(168,201,232,.75),rgba(169,217,178,.65),rgba(242,139,168,.75),rgba(242,205,121,.65));
+ animation:vbSheen 10s ease-in-out infinite alternate
+}
 html[data-vt=dark] .vybe-bubbles .vb{
- background:radial-gradient(circle at 28% 24%,rgba(245,243,242,.68) 0 4%,rgba(245,243,242,.12) 15%,transparent 50%),radial-gradient(circle,transparent 56%,rgba(168,201,232,.2) 74%,rgba(169,217,178,.18) 86%,rgba(242,139,168,.28));
- border-color:rgba(245,243,242,.18);box-shadow:inset 0 0 10px rgba(168,201,232,.1)}
-.vb1{width:52px;height:52px;right:6%;top:12%;opacity:.42;animation:vbUp 12s ease-in-out infinite alternate}
-.vb2{width:34px;height:34px;right:19%;top:72%;opacity:.36;animation:vbSide 10s ease-in-out -3s infinite alternate}
-.vb3{width:68px;height:68px;left:18px;bottom:14%;opacity:.32;animation:vbUp 15s ease-in-out -5s infinite alternate}
-.vb4{width:26px;height:26px;right:34%;top:8%;opacity:.38;animation:vbPulse 9s ease-in-out -2s infinite}
-.vb5{width:44px;height:44px;right:3%;bottom:24%;opacity:.34;animation:vbSide 13s ease-in-out -6s infinite alternate}
-@container (min-width:760px){.vb3{left:244px}}
-@keyframes vbUp{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(8px,-22px,0)}}
-@keyframes vbSide{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-18px,-10px,0)}}
-@keyframes vbPulse{0%,100%{transform:scale(.88);opacity:.2}50%{transform:scale(1.08);opacity:.44}}
+ background:
+  radial-gradient(circle at 50% 50%,rgba(245,243,242,.03) 44%,rgba(168,201,232,.22) 66%,rgba(169,217,178,.2) 79%,rgba(242,139,168,.32) 91%,rgba(242,205,121,.28) 100%),
+  radial-gradient(circle at 76% 24%,rgba(242,139,168,.18),transparent 46%),
+  radial-gradient(circle at 22% 76%,rgba(168,201,232,.22),transparent 48%);
+ border-color:rgba(245,243,242,.48);
+ box-shadow:
+  inset 4px 5px 12px rgba(245,243,242,.46),
+  inset -5px -6px 14px rgba(242,139,168,.34),
+  inset 2px -4px 10px rgba(168,201,232,.28),
+  0 0 16px rgba(168,201,232,.24),
+  0 6px 18px rgba(14,14,18,.28)
+}
+
+/* Diverse sizes: small (15-25px), medium (30-50px), large (55-85px) + independent timings & paths */
+.vb1{width:68px;height:68px;right:-10px;top:24%;animation:vbPathA 15s ease-in-out -2s infinite}
+.vb2{width:38px;height:38px;right:12px;top:56%;animation:vbPathB 13s ease-in-out -5.4s infinite}
+.vb3{width:58px;height:58px;left:-10px;bottom:20%;animation:vbPathC 18s ease-in-out -7.2s infinite}
+.vb4{width:18px;height:18px;left:22%;top:12px;animation:vbPathD 11s ease-in-out -3.1s infinite}
+.vb5{width:42px;height:42px;right:-8px;bottom:14%;animation:vbPathB 16s ease-in-out -9.6s infinite reverse}
+.vb6{width:22px;height:22px;left:-4px;top:26%;animation:vbPathA 14s ease-in-out -6.3s infinite reverse}
+.vb7{width:28px;height:28px;right:14%;bottom:11%;animation:vbPathD 17s ease-in-out -1.8s infinite}
+.vb8{width:20px;height:20px;left:10%;bottom:11%;animation:vbPathC 12s ease-in-out -4.5s infinite}
+
+@container (min-width:760px){
+ .vb1{width:70px;height:70px;right:10%;top:16%}
+ .vb2{width:40px;height:40px;right:6px;top:58%}
+ .vb3{width:62px;height:62px;left:144px;bottom:20%}
+ .vb4{width:19px;height:19px;left:44%;top:18px;right:auto}
+ .vb5{width:44px;height:44px;right:6px;bottom:10%}
+ .vb6{width:23px;height:23px;left:244px;top:6%}
+ .vb7{width:34px;height:34px;left:34px;bottom:24%;top:auto}
+ .vb8{width:21px;height:21px;right:22%;top:17%;bottom:auto;left:auto}
+
+ /* Screen-tuned open-space placement so bubbles frame content without covering text or avatars */
+ .vybe-bubbles[data-scr="prof"] .vb1{right:8px;top:6%}
+ .vybe-bubbles[data-scr="prof"] .vb2{right:6px;top:46%}
+ .vybe-bubbles[data-scr="prof"] .vb6{left:252px;top:8%}
+ .vybe-bubbles[data-scr="prof"] .vb8{left:28%;right:auto;bottom:6%;top:auto}
+
+ .vybe-bubbles[data-scr="chat"] .vb1{right:5%;top:11%}
+ .vybe-bubbles[data-scr="chat"] .vb2{right:4%;top:54%}
+ .vybe-bubbles[data-scr="chat"] .vb4{left:56%;top:8%;right:auto}
+ .vybe-bubbles[data-scr="chat"] .vb5{right:8%;bottom:12%}
+ .vybe-bubbles[data-scr="chat"] .vb6{left:54%;top:22%}
+ .vybe-bubbles[data-scr="chat"] .vb8{left:58%;right:auto;bottom:18%;top:auto}
+
+ .vybe-bubbles[data-scr="spot"] .vb1{right:6%;top:14%}
+ .vybe-bubbles[data-scr="spot"] .vb4{right:20%;left:auto;top:7%}
+ .vybe-bubbles[data-scr="spot"] .vb6{left:264px;top:16%}
+ .vybe-bubbles[data-scr="spot"] .vb8{right:18%;left:auto;bottom:14%;top:auto}
+
+ .app.st-open .vb1{right:6%;top:12%}
+ .app.st-open .vb3{left:4%;bottom:12%}
+ .app.st-open .vb4{left:auto;right:22%;top:8%}
+ .app.st-open .vb6{left:5%;top:16%}
+ .app.st-open .vb7{left:7%;top:54%;bottom:auto}
+ .app.st-open .vb8{right:16%;left:auto;bottom:10%;top:auto}
+}
+
+/* Fewer, non-intrusive perimeter bubbles on Camera screen */
+.vybe-bubbles.cam-mode .vb2,.vybe-bubbles.cam-mode .vb3,.vybe-bubbles.cam-mode .vb5,.vybe-bubbles.cam-mode .vb7,.vybe-bubbles.cam-mode .vb8{display:none}
+.vybe-bubbles.cam-mode .vb1{width:54px;height:54px;right:3%;top:18%;opacity:.75}
+.vybe-bubbles.cam-mode .vb4{width:20px;height:20px;left:auto;right:7%;bottom:24%;top:auto}
+.vybe-bubbles.cam-mode .vb6{width:24px;height:24px;left:4%;top:22%}
+@container (min-width:760px){
+ .vybe-bubbles.cam-mode .vb1{width:68px;height:68px;right:6%;top:16%}
+ .vybe-bubbles.cam-mode .vb4{width:24px;height:24px;right:9%;bottom:22%;top:auto;left:auto}
+ .vybe-bubbles.cam-mode .vb6{width:38px;height:38px;left:256px;top:24%}
+}
+@container (max-width:759px){
+ .vybe-bubbles .vb1{width:38px;height:38px;right:-10px;top:25%}
+ .vybe-bubbles .vb2{width:24px;height:24px;right:-6px;top:52%}
+ .vybe-bubbles .vb3{width:38px;height:38px;left:-10px;bottom:22%}
+ .vybe-bubbles .vb4{width:17px;height:17px;left:22%;top:14px;right:auto}
+ .vybe-bubbles .vb5{width:28px;height:28px;right:-6px;bottom:14%}
+ .vybe-bubbles .vb6{width:18px;height:18px;left:-4px;top:26%}
+ .vybe-bubbles .vb7{width:24px;height:24px;right:14%;bottom:146px;left:auto;top:auto}
+ .vybe-bubbles .vb8{width:16px;height:16px;left:56%;bottom:104px;right:auto;top:auto}
+ .vybe-bubbles.cam-mode .vb1{width:38px;height:38px;right:-14px;top:38%}
+ .vybe-bubbles.cam-mode .vb6{width:30px;height:30px;left:-12px;top:46%}
+ .vybe-bubbles.cam-mode .vb4{width:17px;height:17px;right:14%;bottom:14px;top:auto;left:auto}
+}
+
+@keyframes vbPathA{
+ 0%{transform:translate3d(0,0,0) scale(1) rotate(0deg);opacity:.72}
+ 25%{transform:translate3d(-26px,-38px,0) scale(1.07) rotate(7deg);opacity:.92}
+ 50%{transform:translate3d(18px,-72px,0) scale(.95) rotate(-5deg);opacity:.66}
+ 75%{transform:translate3d(34px,-28px,0) scale(1.05) rotate(10deg);opacity:.9}
+ 100%{transform:translate3d(0,0,0) scale(1) rotate(0deg);opacity:.72}
+}
+@keyframes vbPathB{
+ 0%{transform:translate3d(0,0,0) scale(.96) rotate(0deg);opacity:.68}
+ 25%{transform:translate3d(30px,-30px,0) scale(1.08) rotate(-8deg);opacity:.92}
+ 50%{transform:translate3d(-20px,-64px,0) scale(1.02) rotate(6deg);opacity:.76}
+ 75%{transform:translate3d(-34px,-18px,0) scale(.92) rotate(-11deg);opacity:.56}
+ 100%{transform:translate3d(0,0,0) scale(.96) rotate(0deg);opacity:.68}
+}
+@keyframes vbPathC{
+ 0%{transform:translate3d(0,0,0) scale(1) rotate(-3deg);opacity:.64}
+ 25%{transform:translate3d(24px,-44px,0) scale(.93) rotate(9deg);opacity:.86}
+ 50%{transform:translate3d(44px,-16px,0) scale(1.09) rotate(-6deg);opacity:.94}
+ 75%{transform:translate3d(-16px,-52px,0) scale(.98) rotate(5deg);opacity:.7}
+ 100%{transform:translate3d(0,0,0) scale(1) rotate(-3deg);opacity:.64}
+}
+@keyframes vbPathD{
+ 0%{transform:translate3d(0,0,0) scale(.94) rotate(0deg);opacity:.48}
+ 30%{transform:translate3d(-18px,-26px,0) scale(1.12) rotate(12deg);opacity:.88}
+ 60%{transform:translate3d(22px,-48px,0) scale(1.0) rotate(-9deg);opacity:.74}
+ 85%{transform:translate3d(10px,-14px,0) scale(.9) rotate(4deg);opacity:.42}
+ 100%{transform:translate3d(0,0,0) scale(.94) rotate(0deg);opacity:.48}
+}
+@keyframes vbSheen{0%{transform:rotate(-26deg) scale(1)}100%{transform:rotate(-12deg) scale(1.12)}}
 
 /* Prominent Daily Vybe Challenge right below Stories */
 .dv-card.dv-prominent{border-width:2px;box-shadow:0 16px 38px rgba(110,75,210,.26)}
@@ -736,12 +861,15 @@ html[data-vt=dark] .bsheet header button{background:#25252A;border:1px solid rgb
  <div class="sview" id="sview" hidden></div>
  <div class="bsheet" id="bsheet" hidden><div class="box" role="dialog" aria-labelledby="btt"><header><h2 id="btt"></h2><button id="bclose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></header><div class="bbody" id="bbody"></div></div></div>
 
- <div class="vybe-bubbles" id="vybe-bubbles" aria-hidden="true">
+ <div class="vybe-bubbles" id="vybe-bubbles" data-scr="cam" aria-hidden="true">
   <i class="vb vb1"></i>
   <i class="vb vb2"></i>
   <i class="vb vb3"></i>
   <i class="vb vb4"></i>
   <i class="vb vb5"></i>
+  <i class="vb vb6"></i>
+  <i class="vb vb7"></i>
+  <i class="vb vb8"></i>
  </div>
  <nav class="nav" id="nav">
   <img class="brand" data-src="logo" alt="Vybechat">
@@ -804,7 +932,7 @@ const $=id=>document.getElementById(id);let t,rot=0;
 function say(m){const e=$('toast');e.textContent=m;e.hidden=false;clearTimeout(t);t=setTimeout(()=>e.hidden=true,1800)}
 let cur='cam';function go(s){cur=s;const c=s=='cam';['home','chat','cam','spot','prof','saved'].forEach(k=>$(k).hidden=k!=s);$('psheet').hidden=$('viewer').hidden=$('bsheet').hidden=$('sview').hidden=true;
  $('nav').hidden=c&&document.querySelector('.app').clientWidth<760;
- const vb=$('vybe-bubbles');if(vb)vb.hidden=c;
+ const vb=$('vybe-bubbles');if(vb){vb.hidden=false;vb.dataset.scr=s;vb.classList.toggle('cam-mode',c)}
  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.go==s));
  window.dispatchEvent(new CustomEvent('vybe:navigate',{detail:s}))}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -1474,7 +1602,7 @@ html[data-vt=dark] .vt{background:#333238;border-color:rgba(245,243,242,.14)}
 .vt button svg{width:15px;height:15px}.vt button[aria-pressed=true]{color:#211b4e}
 .vt.on button[aria-pressed=true]{color:#25252A}
 .vt-anim,.vt-anim *:not(.vt i){transition:background-color .3s,color .3s,border-color .3s,box-shadow .3s!important}
-@media(prefers-reduced-motion:reduce){.vt i,.vt-anim *{transition:none!important}.noir-bub{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.vt i,.vt-anim *{transition:none!important}.noir-bub,.vybe-bubbles .vb,.vybe-bubbles .vb::after{animation:none!important}}
 </style><script>
 (()=>{const H=document.documentElement,p=document.getElementById('prof'),el=document.createElement('div');el.className='vt';el.setAttribute('role','group');el.setAttribute('aria-label','Theme');
 el.innerHTML='<i></i><button data-v="light" aria-label="Light mode"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button><button data-v="dark" aria-label="Dark mode"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>';p.appendChild(el);
@@ -1522,7 +1650,7 @@ function item(spec,ci){const[l,t,o]=spec.split(':');let c='';const v=S[l];
  else c=`<button class="dv-b alt" data-s="${t}" data-l="${l}">${t=='d'?'Continue':'Open'}</button>`;
  return`<label class="r"><span>${l}${ci!=null?`<br><small>${C[ci][0]}</small>`:''}</span>${c}</label>`}
 const fill=()=>el.querySelectorAll('input[data-k]:not([type=checkbox])').forEach(i=>i.value=S[i.dataset.k]||'');
-const page=(t,b)=>{el.hidden=false;el.innerHTML=`<div><div class="dv-row"><button class="dv-b alt" data-s="back">Back</button></div><h2>${t}</h2>${b}</div>`;fill()};
+const page=(t,b)=>{el.hidden=false;app.classList.add('st-open');el.innerHTML=`<div><div class="dv-row"><button class="dv-b alt" data-s="back">Back</button></div><h2>${t}</h2>${b}</div>`;fill()};
 const rows=()=>C.map((c,i)=>`<button class="r" data-s="cat" data-i="${i}">${I(icons[i])}<span>${c[0]}</span>›</button>`).join('');
 function home(){cat=null;page('Settings',`<input type="search" placeholder="Search settings" aria-label="Search settings"><section>${rows()}</section>`)}
 const open=i=>{cat=i;page(C[i][0],`<section>${C[i][1].split(',').map(s=>item(s)).join('')}</section>`)};
@@ -1534,17 +1662,17 @@ el.onchange=e=>{const i=e.target,k=i.dataset.k;if(!k)return;S[k]=i.type=='checkb
  if(k=='VybeAI preferences'){try{localStorage.setItem('vybe-ai',i.checked?'on':'off')}catch(x){}say('Reload to update the chat list')}
  save();apply();say(k=='Report a Problem'?'Saved on this device, not sent':'Saved')};
 el.onclick=async e=>{const b=e.target.closest('[data-s]');if(!b)return;e.preventDefault();const{s,l,i}=b.dataset;
- if(s=='back'){if(cat===null&&el.querySelector('[type=search]'))el.hidden=true;else home();return}
+ if(s=='back'){if(cat===null&&el.querySelector('[type=search]')){el.hidden=true;app.classList.remove('st-open')}else home();return}
  if(s=='cat')return open(+i);
  if(s=='n')return page(l,`<p>${info[l]||'Not available in this prototype. It needs a server or content that is not written yet.'}</p>`);
  if(s=='d')return page(l+'?',`<p>${l=='Clear stored data'?'This erases chats, settings and challenge data saved in this browser.':'This prototype has no account server, so nothing will be changed.'}</p><div class="dv-row"><button class="dv-b alt" data-s="back">Cancel</button><button class="dv-b" data-s="yes" data-l="${l}">Confirm</button></div>`);
  if(s=='yes'){if(l!='Clear stored data'){say('Needs a server. Nothing changed.');return home()}Object.keys(localStorage).filter(k=>k.startsWith('vybe')).forEach(k=>localStorage.removeItem(k));for(const d of await indexedDB.databases?.()||[])indexedDB.deleteDatabase(d.name);return location.reload()}
- if(/Memories|Saved media/.test(l)){el.hidden=true;return document.querySelector('.nav [data-go=saved]').click()}
+ if(/Memories|Saved media/.test(l)){el.hidden=true;app.classList.remove('st-open');return document.querySelector('.nav [data-go=saved]').click()}
  if(l=='Storage usage'){const x=await navigator.storage?.estimate?.();return page(l,`<p>${x?(x.usage/1048576).toFixed(2)+' MB used by this site':'Your browser does not report this.'}</p>`)}
  if(l=='Download my data'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...localStorage},null,1)],{type:'application/json'}));a.download='vybechat-data.json';a.click();return say('Settings and demo data downloaded, without chats')}
  navigator.mediaDevices?.getUserMedia({video:true}).then(m=>{m.getTracks().forEach(t=>t.stop());say('Camera allowed')}).catch(()=>say('Camera blocked or unavailable'))};
 document.querySelector('.vt').addEventListener('click',e=>{if(e.isTrusted){delete S.Theme;save()}});
-document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>el.hidden=true));
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{el.hidden=true;app.classList.remove('st-open')}));
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>S.Theme=='System'&&sys());
 if(S.Theme=='System')sys();apply()})();
 </script><style>html[data-vt=dark] .toast{background:#333238;border:1px solid rgba(242,139,168,.42);color:#F5F3F2;box-shadow:0 8px 24px rgba(14,14,18,.5)}
